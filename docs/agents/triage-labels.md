@@ -4,8 +4,8 @@ Las skills hablan de cinco papeles de triage. Esta tabla da la label de GitHub d
 
 | Papel en mattpocock/skills | Label en GitHub   | Significado                            |
 | -------------------------- | ----------------- | -------------------------------------- |
-| `needs-triage`             | `needs-triage`    | El dueño tiene que evaluar la issue    |
-| `needs-info`               | `needs-info`      | Espera más información del autor       |
+| `needs-triage`             | `needs-info`      | Falta algo que solo sabe el dueño      |
+| `needs-info`               | `needs-info`      | Falta algo que solo sabe el dueño      |
 | `ready-for-agent`          | `ready-for-agent` | Especificada, lista para un agente     |
 | `ready-for-human`          | `ready-for-human` | Necesita una persona                   |
 | `wontfix`                  | `wontfix`         | No se va a hacer                       |
