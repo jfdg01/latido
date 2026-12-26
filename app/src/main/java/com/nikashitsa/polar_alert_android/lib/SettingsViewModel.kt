@@ -51,6 +51,8 @@ class SettingsViewModel @Inject constructor(
     val healthRestingHr: StateFlow<Int?> = _healthRestingHr
     private val _peakHr = MutableStateFlow<Int?>(null)
     val peakHr: StateFlow<Int?> = _peakHr
+    private val _zoneData = MutableStateFlow<ZoneData?>(null)
+    val zoneData: StateFlow<ZoneData?> = _zoneData
 
     init {
         observe(repository.zoneFlow, _zone)
@@ -58,19 +60,21 @@ class SettingsViewModel @Inject constructor(
         observe(repository.restingHrFlow, _restingHr)
         observe(repository.healthRestingHrFlow, _healthRestingHr)
         observe(repository.peakHrFlow, _peakHr)
+        val zoneDataFlow = combine(
+            repository.ageFlow,
+            repository.restingHrFlow,
+            repository.healthRestingHrFlow,
+            repository.peakHrFlow,
+        ) { age, typedResting, healthResting, typedPeak ->
+            val resting = typedResting ?: healthResting
+            val peak = typedPeak ?: age?.let(HeartZones::peakFromAge)
+            if (resting == null || peak == null || peak <= resting) null else ZoneData(resting, peak)
+        }
+        observe(zoneDataFlow, _zoneData)
         // The chosen zone follows the data, so a new resting heart rate moves Min and Max.
         viewModelScope.launch {
-            combine(
-                repository.zoneFlow,
-                repository.ageFlow,
-                repository.restingHrFlow,
-                repository.healthRestingHrFlow,
-                repository.peakHrFlow,
-            ) { zone, age, typedResting, healthResting, typedPeak ->
-                val resting = typedResting ?: healthResting
-                val peak = typedPeak ?: age?.let(HeartZones::peakFromAge)
-                if (zone == 0 || resting == null || peak == null || peak <= resting) null
-                else HeartZones.range(zone, resting, peak)
+            combine(repository.zoneFlow, zoneDataFlow) { zone, data ->
+                if (zone == 0 || data == null) null else HeartZones.range(zone, data.resting, data.peak)
             }.collect { range ->
                 if (range != null) {
                     repository.setHrMin(range.first)

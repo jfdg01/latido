@@ -121,4 +121,9 @@
     </plurals>
     <string name="close">Close</string>
     <string name="alert_range">Alert range</string>
+    <string name="time_in_range">In range</string>
+    <string name="time_total">Total</string>
+    <string name="below_zone_1">Below Z1</string>
+    <string name="no_pulse">No pulse</string>
+    <string name="done">Done</string>
 </resources>

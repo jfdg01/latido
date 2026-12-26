@@ -28,7 +28,29 @@ data class AlertState(
     /** Alerts are held back at the start of the session. */
     val initialDelayActive: Boolean = false,
     val startedAt: Long = 0,
-)
+    val lastSampleAt: Long? = null,
+    val inRangeMs: Long = 0,
+    val totalMs: Long = 0,
+    val msByBpm: Map<Int, Long> = emptyMap(),
+) {
+    fun summarySeconds(resting: Int, peak: Int): List<Long> {
+        val msByZone = msByBpm.entries.groupBy({ HeartZones.of(it.key, resting, peak) }, { it.value })
+        val belowAndZones = (0..HeartZones.NUMBERS.last).map { msByZone[it].orEmpty().sum() }
+        val rows = belowAndZones + (totalMs - belowAndZones.sum())
+        return rows.runningFold(0L, Long::plus).map { it / 1000 }.zipWithNext { from, to -> to - from }
+    }
+}
+
+private const val MAX_SAMPLE_GAP_MS = 5000L
+
+private fun AlertState.countedUntil(now: Long): AlertState {
+    val elapsed = now - (lastSampleAt ?: return this)
+    if (elapsed !in 0..MAX_SAMPLE_GAP_MS) return this
+    return copy(
+        inRangeMs = if (trackingState == TrackingState.GOOD) inRangeMs + elapsed else inRangeMs,
+        msByBpm = msByBpm + (bpm to (msByBpm[bpm] ?: 0) + elapsed),
+    )
+}
 
 /**
  * The alert state machine of one runner. The process has one, so a session outlives its
@@ -56,16 +78,18 @@ class Alerts(
         _state.value = AlertState(initialDelayActive = settings.initialDelay != 0, startedAt = now)
     }
 
-    fun stop() {
+    fun stop(now: Long = System.currentTimeMillis()) {
+        if (!running) return
         running = false
+        _state.value = _state.value.countedUntil(now).let { it.copy(totalMs = now - it.startedAt) }
     }
 
     /** Gets every sample the strap sends, about once a second. */
     fun onHeartRate(hr: Int, now: Long = System.currentTimeMillis()) {
         if (!running) return
-        val prev = _state.value
+        val prev = _state.value.countedUntil(now)
         val trackingState = TrackingState.of(hr, settings.hrMin, settings.hrMax)
-        var s = prev.copy(bpm = hr, trackingState = trackingState)
+        var s = prev.copy(bpm = hr, trackingState = trackingState, lastSampleAt = now)
 
         // A fixed delay ends on time, in range or not. "Until in range" never times out.
         val delayMs = settings.initialDelay * 1000L

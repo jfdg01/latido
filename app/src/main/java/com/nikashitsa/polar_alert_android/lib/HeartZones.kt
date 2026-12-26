@@ -2,6 +2,8 @@ package com.nikashitsa.polar_alert_android.lib
 
 import kotlin.math.roundToInt
 
+data class ZoneData(val resting: Int, val peak: Int)
+
 /** Five training zones from the Karvonen formula: resting + percent * (peak - resting). */
 object HeartZones {
     val NUMBERS = 1..5
@@ -15,6 +17,9 @@ object HeartZones {
         val low = at(40 + zone * 10)
         return if (zone == NUMBERS.last) low..peak else low until at(50 + zone * 10)
     }
+
+    fun of(bpm: Int, resting: Int, peak: Int): Int =
+        NUMBERS.lastOrNull { bpm >= range(it, resting, peak).first } ?: 0
 
     fun median(values: List<Int>): Int? = values.sorted().let { it.getOrNull(it.size / 2) }
 }

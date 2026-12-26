@@ -17,4 +17,13 @@ class HeartZonesTest {
         assertEquals(180, HeartZones.peakFromAge(40))
         assertEquals(152, HeartZones.peakFromAge(80))
     }
+
+    @Test
+    fun aPulseHasTheZoneThatHoldsIt() {
+        assertEquals(0, HeartZones.of(119, 60, 180))
+        assertEquals(1, HeartZones.of(120, 60, 180))
+        assertEquals(2, HeartZones.of(143, 60, 180))
+        assertEquals(3, HeartZones.of(144, 60, 180))
+        assertEquals(5, HeartZones.of(195, 60, 180))
+    }
 }

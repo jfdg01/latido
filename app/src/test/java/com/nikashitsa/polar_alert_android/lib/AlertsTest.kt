@@ -119,8 +119,58 @@ class AlertsTest {
     @Test
     fun aStoppedSessionIgnoresLateSamples() {
         alerts.start(AlertSettings(hrMin = 120, hrMax = 140), now = 0)
-        alerts.stop()
+        alerts.stop(now = 0)
         samples(150, 0, 5)
         assertEquals(emptyList<Any>(), heard)
+    }
+
+    @Test
+    fun theTimeInRangeCountsMinAndMaxAndTheInitialDelay() {
+        alerts.start(AlertSettings(hrMin = 120, hrMax = 140, initialDelay = 60), now = 0)
+        samples(120, 0, 9)
+        samples(140, 10, 19)
+        samples(141, 20, 29)
+        samples(119, 30, 40)
+        assertEquals(20_000L, alerts.state.value.inRangeMs)
+    }
+
+    @Test
+    fun aGapOfMoreThanFiveSecondsDoesNotCountAsInRange() {
+        alerts.start(AlertSettings(hrMin = 120, hrMax = 140), now = 0)
+        samples(130, 0, 0)
+        samples(130, 5, 5)
+        samples(130, 11, 11)
+        assertEquals(5_000L, alerts.state.value.inRangeMs)
+    }
+
+    @Test
+    fun stopFixesTheTotalAndCountsTheLastSample() {
+        alerts.start(AlertSettings(hrMin = 120, hrMax = 140), now = 1_000)
+        samples(130, 2, 10)
+        alerts.stop(now = 12_000)
+        alerts.stop(now = 60_000)
+        assertEquals(11_000L, alerts.state.value.totalMs)
+        assertEquals(10_000L, alerts.state.value.inRangeMs)
+    }
+
+    @Test
+    fun theSummarySplitsTheTotalInZonesAndNoPulse() {
+        alerts.start(AlertSettings(hrMin = 120, hrMax = 140), now = 0)
+        samples(100, 2, 11)
+        samples(125, 12, 31)
+        samples(150, 32, 36)
+        samples(200, 60, 62)
+        alerts.stop(now = 63_000)
+        assertEquals(listOf(10L, 20L, 0L, 4L, 0L, 3L, 26L), alerts.state.value.summarySeconds(resting = 60, peak = 180))
+    }
+
+    @Test
+    fun theSummaryRowsAddUpToTheShownTotal() {
+        alerts.start(AlertSettings(hrMin = 120, hrMax = 140), now = 0)
+        alerts.onHeartRate(100, 0)
+        alerts.onHeartRate(125, 1_700)
+        alerts.onHeartRate(150, 3_400)
+        alerts.stop(now = 5_100)
+        assertEquals(5L, alerts.state.value.summarySeconds(resting = 60, peak = 180).sum())
     }
 }

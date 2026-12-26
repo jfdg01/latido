@@ -21,6 +21,15 @@ object Colors {
     val Gray = Color(0xFF242424)
     val Red = Color(0xFFFF0000)
 
+    val Zones = listOf(
+        Color(0xFF3987E5),
+        Color(0xFF0F8A5F),
+        Color(0xFFBD9A00),
+        Color(0xFFC94A1A),
+        Color(0xFFA83AC0),
+    )
+    val NoZone = Color(0xFF6B6B6B)
+
     val Transparent = Color.Transparent
 
     val Button = ButtonColors(

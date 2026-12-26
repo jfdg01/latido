@@ -20,7 +20,8 @@ import com.nikashitsa.polar_alert_android.ui.theme.*
 enum class AppFlow {
     Connect,
     Settings,
-    Tracking
+    Tracking,
+    Summary
 }
 
 @Composable
@@ -46,7 +47,10 @@ fun Navigation() {
                     onNext = { flow = AppFlow.Tracking },
                 )
                 AppFlow.Tracking -> TrackingScreen(
-                    onBack = { flow = AppFlow.Settings }
+                    onStop = { flow = AppFlow.Summary }
+                )
+                AppFlow.Summary -> SummaryScreen(
+                    onDone = { flow = AppFlow.Settings }
                 )
             }
         }

@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
@@ -35,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -66,6 +69,7 @@ import com.nikashitsa.polar_alert_android.lib.SoundType
 import com.nikashitsa.polar_alert_android.lib.SoundViewModel
 import com.nikashitsa.polar_alert_android.lib.TrackingState
 import com.nikashitsa.polar_alert_android.ui.components.AppButton
+import com.nikashitsa.polar_alert_android.ui.components.SessionTimes
 import com.nikashitsa.polar_alert_android.ui.theme.Colors
 import com.nikashitsa.polar_alert_android.ui.theme.Fonts
 import com.nikashitsa.polar_alert_android.ui.theme.HeartAlertTheme
@@ -80,7 +84,7 @@ fun TrackingScreen(
     sound: SoundViewModel = hiltViewModel(),
     alertsViewModel: AlertsViewModel = hiltViewModel(),
     roomViewModel: RoomViewModel = hiltViewModel(),
-    onBack: () -> Unit = {}
+    onStop: () -> Unit = {}
 ) {
     val deviceConnectionState = bluetooth.deviceConnectionState.collectAsState()
     val hrFeature = bluetooth.hrFeature.collectAsState()
@@ -110,24 +114,25 @@ fun TrackingScreen(
         }
     }
 
-    BackHandler {
+    val stop = {
         bluetooth.hrStreamStop()
-        onBack()
+        alerts.stop()
+        onStop()
     }
+    BackHandler(onBack = stop)
 
     TrackingScreenContent(
         deviceConnectionState = deviceConnectionState.value,
         hrFeature = hrFeature.value,
         alertState = alertState,
         hrStreamStart = { address -> bluetooth.hrStreamStart(address) { alerts.onHeartRate(it) } },
-        hrStreamStop = bluetooth::hrStreamStop,
         playSound = sound::play,
         hrMin = hrMin,
         hrMax = hrMax,
         outOfRangeFor = outOfRangeFor,
         initialDelay = initialDelay,
         partner = roomState as? RoomState.InRoom,
-        onBack = onBack,
+        onStop = stop,
     )
 }
 
@@ -138,14 +143,13 @@ fun TrackingScreenContent(
     hrFeature: HrFeature = HrFeature(),
     alertState: AlertState = AlertState(),
     hrStreamStart: (String) -> Unit = {},
-    hrStreamStop: () -> Unit = {},
     playSound: (SoundType) -> Unit = {},
     hrMin: Int = SettingsDefaults.HR_MIN,
     hrMax: Int = SettingsDefaults.HR_MAX,
     outOfRangeFor: Int = SettingsDefaults.OUT_OF_RANGE_FOR,
     initialDelay: Int = SettingsDefaults.INITIAL_DELAY,
     partner: RoomState.InRoom? = null,
-    onBack: () -> Unit = {}
+    onStop: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -158,30 +162,50 @@ fun TrackingScreenContent(
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.range, hrMin, hrMax))
         }
-        Spacer(modifier = Modifier.weight(1f))
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            BpmView(
+                deviceConnectionState = deviceConnectionState,
+                hrFeature = hrFeature,
+                alertState = alertState,
+                hrStreamStart = hrStreamStart,
+                playSound = playSound,
+                outOfRangeFor = outOfRangeFor,
+                initialDelay = initialDelay,
+            )
 
-        BpmView(
-            deviceConnectionState = deviceConnectionState,
-            hrFeature = hrFeature,
-            alertState = alertState,
-            hrStreamStart = hrStreamStart,
-            playSound = playSound,
-            outOfRangeFor = outOfRangeFor,
-            initialDelay = initialDelay,
-        )
-
-        partner?.let {
-            Spacer(modifier = Modifier.height(32.dp))
-            PartnerRow(it)
+            partner?.let {
+                Spacer(modifier = Modifier.height(32.dp))
+                PartnerRow(it)
+            }
         }
 
-        Spacer(modifier = Modifier.weight(1f))
+        val totalSeconds = secondsSince(alertState.startedAt)
+        SessionTimes(
+            inRangeSeconds = minOf(alertState.inRangeMs / 1000, totalSeconds),
+            totalSeconds = totalSeconds,
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        AppButton(stringResource(R.string.stop), onClick = onStop)
+    }
+}
 
-        AppButton(stringResource(R.string.stop)) {
-            hrStreamStop()
-            onBack()
+@Composable
+fun secondsSince(startedAt: Long): Long {
+    var seconds by remember(startedAt) { mutableLongStateOf(0) }
+    LaunchedEffect(startedAt) {
+        while (true) {
+            seconds = (System.currentTimeMillis() - startedAt) / 1000
+            delay(200.milliseconds)
         }
     }
+    return seconds
 }
 
 @Composable
