@@ -70,7 +70,7 @@ fun SummaryScreenContent(session: AlertState, zoneData: ZoneData?, onDone: () ->
             if (zoneData == null) {
                 Text(stringResource(R.string.zones_need_data))
             } else {
-                ZoneChart(session.summarySeconds(zoneData.resting, zoneData.peak))
+                ZoneChart(session.summarySeconds(zoneData))
             }
         }
         Spacer(modifier = Modifier.height(16.dp))

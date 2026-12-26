@@ -33,8 +33,8 @@ data class AlertState(
     val totalMs: Long = 0,
     val msByBpm: Map<Int, Long> = emptyMap(),
 ) {
-    fun summarySeconds(resting: Int, peak: Int): List<Long> {
-        val msByZone = msByBpm.entries.groupBy({ HeartZones.of(it.key, resting, peak) }, { it.value })
+    fun summarySeconds(zoneData: ZoneData): List<Long> {
+        val msByZone = msByBpm.entries.groupBy({ HeartZones.of(it.key, zoneData.resting, zoneData.peak) }, { it.value })
         val belowAndZones = (0..HeartZones.NUMBERS.last).map { msByZone[it].orEmpty().sum() }
         val rows = belowAndZones + (totalMs - belowAndZones.sum())
         return rows.runningFold(0L, Long::plus).map { it / 1000 }.zipWithNext { from, to -> to - from }

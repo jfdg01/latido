@@ -161,7 +161,7 @@ class AlertsTest {
         samples(150, 32, 36)
         samples(200, 60, 62)
         alerts.stop(now = 63_000)
-        assertEquals(listOf(10L, 20L, 0L, 4L, 0L, 3L, 26L), alerts.state.value.summarySeconds(resting = 60, peak = 180))
+        assertEquals(listOf(10L, 20L, 0L, 4L, 0L, 3L, 26L), alerts.state.value.summarySeconds(ZoneData(resting = 60, peak = 180)))
     }
 
     @Test
@@ -171,6 +171,6 @@ class AlertsTest {
         alerts.onHeartRate(125, 1_700)
         alerts.onHeartRate(150, 3_400)
         alerts.stop(now = 5_100)
-        assertEquals(5L, alerts.state.value.summarySeconds(resting = 60, peak = 180).sum())
+        assertEquals(5L, alerts.state.value.summarySeconds(ZoneData(resting = 60, peak = 180)).sum())
     }
 }
