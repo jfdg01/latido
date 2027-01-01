@@ -2,8 +2,10 @@ package com.nikashitsa.polar_alert_android.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -31,8 +33,6 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nikashitsa.polar_alert_android.lib.isWrongNumber
 import com.nikashitsa.polar_alert_android.lib.numberIn
@@ -53,6 +53,9 @@ class NumberEntry(private val range: IntRange, typed: String? = null) {
 fun rememberNumberEntry(range: IntRange): NumberEntry =
     rememberSaveable(saver = Saver({ it.typed }, { NumberEntry(range, it) })) { NumberEntry(range) }
 
+fun Modifier.fitText(text: String) =
+    width(IntrinsicSize.Max).widthIn(min = if (text.isEmpty()) 56.dp else 0.dp)
+
 @Composable
 fun NumberField(
     entry: NumberEntry,
@@ -60,7 +63,6 @@ fun NumberField(
     label: String,
     onType: () -> Unit,
     warn: Boolean = entry.isWrong,
-    width: Dp = 56.dp,
     placeholder: String = "",
 ) {
     val text = entry.text(saved)
@@ -70,9 +72,9 @@ fun NumberField(
     }
     val focusManager = LocalFocusManager.current
     val color = if (warn) Colors.Warning else Colors.White
-    val style = LocalTextStyle.current.copy(color = color, textAlign = TextAlign.End)
+    val style = LocalTextStyle.current.copy(color = color)
 
-    Column(modifier = Modifier.width(width)) {
+    Column(modifier = Modifier.fitText(text)) {
         BasicTextField(
             value = field.copy(text = text),
             onValueChange = { new ->

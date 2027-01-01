@@ -3,7 +3,6 @@ package com.nikashitsa.polar_alert_android.ui.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -16,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
@@ -26,8 +26,6 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.nikashitsa.polar_alert_android.ui.theme.Colors
 
 @Composable
@@ -37,7 +35,7 @@ fun NameField(
     label: String,
     maxLength: Int,
     placeholder: String = "",
-    modifier: Modifier = Modifier.width(150.dp),
+    modifier: Modifier = Modifier,
 ) {
     var focused by remember { mutableStateOf(false) }
     var field by remember { mutableStateOf(TextFieldValue(value)) }
@@ -48,9 +46,9 @@ fun NameField(
         if (focused) field = field.copy(selection = TextRange(0, field.text.length))
     }
     val focusManager = LocalFocusManager.current
-    val style = LocalTextStyle.current.copy(color = Colors.White, textAlign = TextAlign.End)
+    val style = LocalTextStyle.current.copy(color = Colors.White)
 
-    Column(modifier = modifier) {
+    Column(modifier = modifier.fitText(field.text)) {
         BasicTextField(
             value = field,
             onValueChange = { new ->
@@ -64,7 +62,7 @@ fun NameField(
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
             decorationBox = { innerTextField ->
-                Box(Modifier.fillMaxWidth(), propagateMinConstraints = true) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                     if (field.text.isEmpty()) Text(placeholder, style = style.copy(color = Colors.White.copy(alpha = 0.4f)))
                     innerTextField()
                 }

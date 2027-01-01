@@ -259,7 +259,7 @@ fun SettingsScreenContent(
                         setValue = { renameDevice(device, it) },
                         label = stringResource(R.string.band_name),
                         maxLength = SettingsOptions.BAND_NAME_MAX,
-                        modifier = Modifier.padding(bottom = 8.dp).fillMaxWidth(),
+                        modifier = Modifier.align(Alignment.End).padding(bottom = 8.dp),
                     )
                 }
             }
@@ -378,7 +378,6 @@ fun SettingsScreenContent(
                     label = stringResource(R.string.lowest_hr),
                     onType = saveRange,
                     warn = crossed || minEntry.isWrong,
-                    width = 44.dp,
                 )
                 Text(" – ")
                 NumberField(
@@ -387,7 +386,6 @@ fun SettingsScreenContent(
                     label = stringResource(R.string.highest_hr),
                     onType = saveRange,
                     warn = crossed || maxEntry.isWrong,
-                    width = 44.dp,
                 )
                 Text(" " + stringResource(R.string.bpm))
             }
