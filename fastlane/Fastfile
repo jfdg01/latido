@@ -77,13 +77,6 @@ platform :android do
 
   SCREENSHOT_LOCALES = %w[en-US es-ES].freeze
 
-  # Regional store listings of those languages, which get a copy of the framed screenshots
-  # instead of Play's default-listing ones.
-  SCREENSHOT_COPIES = {
-    "en-US" => %w[en-AU en-CA en-GB en-IN en-SG en-ZA],
-    "es-ES" => %w[es-419 es-US]
-  }.freeze
-
   desc "Capture store screenshots in every app language and frame them into metadata/android"
   desc "Needs a running emulator or connected device, and Google Chrome for the captions"
   lane :screenshots do |options|
@@ -114,8 +107,7 @@ platform :android do
     template = File.read(SCREENSHOT_TEMPLATE)
     fallback = captions_for("en-US")
 
-    # Frame only; frameit's own titles can't shape Devanagari or Thai, and can't use a CSS
-    # font stack, so the captions are left to Chrome.
+    # Frame only; frameit's own titles can't use a CSS font stack, so the captions are left to Chrome.
     frame_screenshots(path: RAW_SCREENSHOTS_DIR, use_platform: "ANDROID")
 
     locales.each do |locale|
@@ -148,14 +140,7 @@ platform :android do
         sh("magick", output, "-alpha", "off", output, log: false)
         FileUtils.rm_f([framed, page])
       end
-      copies = SCREENSHOT_COPIES.fetch(locale, [])
-      copies.each do |copy|
-        copy_dir = File.join(METADATA_DIR, copy, "images/phoneScreenshots")
-        FileUtils.mkdir_p(copy_dir)
-        FileUtils.rm_f(Dir[File.join(copy_dir, "*.png")])
-        FileUtils.cp(Dir[File.join(store_dir, "*.png")], copy_dir)
-      end
-      UI.success("#{locale}: #{raw.length} screenshots#{copies.empty? ? '' : ", copied to #{copies.join(', ')}"}")
+      UI.success("#{locale}: #{raw.length} screenshots")
     end
   end
 
@@ -200,14 +185,7 @@ platform :android do
       # Play rejects feature graphics with transparency.
       sh("magick", output, "-alpha", "off", output, log: false)
       FileUtils.rm_f(page)
-
-      copies = SCREENSHOT_COPIES.fetch(locale, [])
-      copies.each do |copy|
-        copy_dir = File.join(METADATA_DIR, copy, "images")
-        FileUtils.mkdir_p(copy_dir)
-        FileUtils.cp(output, copy_dir)
-      end
-      UI.success("#{locale}: feature graphic#{copies.empty? ? '' : ", copied to #{copies.join(', ')}"}")
+      UI.success("#{locale}: feature graphic")
     end
   end
 

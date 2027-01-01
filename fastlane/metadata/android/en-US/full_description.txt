@@ -1,4 +1,4 @@
-Heart Alert connects to your Bluetooth heart rate chest strap, armband or watch and plays a sound the moment your BPM goes above or below the range you set. Choose a minimum and a maximum, put your phone away, and train by ear.
+Latido connects to your Bluetooth heart rate chest strap, armband or watch and plays a sound the moment your BPM goes above or below the range you set. Choose a minimum and a maximum, put your phone away, and train by ear.
 
 No screen-watching. No zone math. No account.
 
@@ -20,7 +20,7 @@ No screen-watching. No zone math. No account.
 – Fast setup, nothing to sign up for
 
 <h2>Works with your chest strap</h2>
-Heart Alert is built for Bluetooth Low Energy (BLE) heart rate chest straps, including:
+Latido is built for Bluetooth Low Energy (BLE) heart rate chest straps, including:
 – Polar H10, Polar H9, Polar H7
 – Garmin HRM 600, HRM 200, HRM-Pro Plus, HRM-Pro, HRM-Fit, HRM-Dual
 – Wahoo TRACKR Heart Rate, TICKR, TICKR X
@@ -55,9 +55,9 @@ A number on a screen only helps if you look at it. An alert means your target ra
 Your first 5 tracking sessions are free. Unlimited tracking is a one-time purchase. No subscription, no ads.
 
 <h2>Privacy</h2>
-Heart Alert has no internet permission at all. Your heart rate never leaves your phone.
+Latido has no internet permission at all. Your heart rate never leaves your phone.
 
 <h2>Important: background use</h2>
 The app keeps tracking in the background, but Android may shut it down to save battery. To prevent this, see <a href="https://dontkillmyapp.com">dontkillmyapp.com</a>.
 
-Heart Alert is a fitness and training tool. It is not a medical device, it is not intended to diagnose, treat, cure or prevent any disease, and it should not be relied on for emergency or continuous health monitoring. Check with a doctor if you have questions about your heart rate or your training.
+Latido is a fitness and training tool. It is not a medical device, it is not intended to diagnose, treat, cure or prevent any disease, and it should not be relied on for emergency or continuous health monitoring. Check with a doctor if you have questions about your heart rate or your training.

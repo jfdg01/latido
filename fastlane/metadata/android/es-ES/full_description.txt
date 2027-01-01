@@ -1,4 +1,4 @@
-Heart Alert se conecta por Bluetooth a tu banda pectoral, brazalete o reloj y suena en cuanto tus pulsaciones suben o bajan del rango que hayas fijado. Elige un mínimo y un máximo, guarda el móvil y entrena de oído.
+Latido se conecta por Bluetooth a tu banda pectoral, brazalete o reloj y suena en cuanto tus pulsaciones suben o bajan del rango que hayas fijado. Elige un mínimo y un máximo, guarda el móvil y entrena de oído.
 
 Sin mirar la pantalla. Sin cálculos de zonas. Sin cuentas.
 
@@ -20,7 +20,7 @@ Sin mirar la pantalla. Sin cálculos de zonas. Sin cuentas.
 – Configuración rápida, sin registros
 
 <h2>Compatible con tu banda pectoral</h2>
-Heart Alert está pensado para bandas pectorales de frecuencia cardiaca Bluetooth Low Energy (BLE), entre ellas:
+Latido está pensado para bandas pectorales de frecuencia cardiaca Bluetooth Low Energy (BLE), entre ellas:
 – Polar H10, Polar H9, Polar H7
 – Garmin HRM 600, HRM 200, HRM-Pro Plus, HRM-Pro, HRM-Fit, HRM-Dual
 – Wahoo TRACKR Heart Rate, TICKR, TICKR X
@@ -55,9 +55,9 @@ Una cifra en pantalla solo sirve si la miras. Un aviso hace que tu rango se cuid
 Tus primeras 5 sesiones son gratis. El seguimiento ilimitado es un pago único. Sin suscripción y sin anuncios.
 
 <h2>Privacidad</h2>
-Heart Alert no tiene ningún permiso de internet. Tus pulsaciones nunca salen del móvil.
+Latido no tiene ningún permiso de internet. Tus pulsaciones nunca salen del móvil.
 
 <h2>Importante: uso en segundo plano</h2>
 La aplicación sigue midiendo en segundo plano, pero Android puede cerrarla para ahorrar batería. Para evitarlo, consulta <a href="https://dontkillmyapp.com">dontkillmyapp.com</a>.
 
-Heart Alert es una herramienta de entrenamiento y deporte. No es un producto sanitario, no sirve para diagnosticar, tratar, curar ni prevenir ninguna enfermedad, y no debe usarse para vigilancia de urgencias ni para monitorización continua de la salud. Si tienes dudas sobre tu corazón o tu entrenamiento, consulta a tu médico.
+Latido es una herramienta de entrenamiento y deporte. No es un producto sanitario, no sirve para diagnosticar, tratar, curar ni prevenir ninguna enfermedad, y no debe usarse para vigilancia de urgencias ni para monitorización continua de la salud. Si tienes dudas sobre tu corazón o tu entrenamiento, consulta a tu médico.
