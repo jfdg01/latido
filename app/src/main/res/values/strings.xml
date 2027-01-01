@@ -106,7 +106,6 @@
     <string name="room_error_scan">I cannot search for the room (error %1$d)</string>
     <string name="room_error_server">I cannot open the room (error %1$d)</string>
     <string name="band_name">Device name</string>
-    <string name="save">Save</string>
     <string name="health_no_resting">Google Health has no resting HR from the last 14 days.</string>
     <string name="health_failed">Couldn\'t read Google Health.</string>
     <plurals name="health_resting_days">

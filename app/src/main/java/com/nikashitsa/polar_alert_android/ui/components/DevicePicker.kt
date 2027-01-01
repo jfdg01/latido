@@ -10,8 +10,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,10 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ModalBottomSheet
@@ -53,7 +49,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.nikashitsa.polar_alert_android.lib.BleDevice
 import com.nikashitsa.polar_alert_android.lib.BluetoothViewModel
 import com.nikashitsa.polar_alert_android.lib.GOOGLE_HEALTH_PACKAGE
-import com.nikashitsa.polar_alert_android.lib.SettingsOptions
 import com.nikashitsa.polar_alert_android.lib.label
 import com.nikashitsa.polar_alert_android.ui.theme.Colors
 import com.nikashitsa.polar_alert_android.ui.theme.Fonts
@@ -90,7 +85,6 @@ fun DevicePicker(
         isBluetoothOn = isBluetoothOn.value || demoEnabled.value,
         foundDevices = foundDevices.value,
         bandNames = bandNames.value,
-        renameBand = bluetooth::renameBand,
         searchForDevice = bluetooth::searchForDevice,
         stopDevicesSearch = bluetooth::stopDevicesSearch,
         connectToDevice = bluetooth::connectToDevice,
@@ -105,7 +99,6 @@ fun DevicePickerContent(
     isBluetoothOn: Boolean,
     foundDevices: List<BleDevice>,
     bandNames: Map<String, String> = emptyMap(),
-    renameBand: (BleDevice, String) -> Unit = { _, _ -> },
     searchForDevice: () -> Unit = {},
     stopDevicesSearch: () -> Unit = {},
     connectToDevice: (BleDevice, () -> Unit, () -> Unit) -> Unit = { _, _, _ -> },
@@ -113,7 +106,6 @@ fun DevicePickerContent(
 ) {
     var state by rememberSaveable { mutableStateOf(initialState) }
     var timeoutTask by remember { mutableStateOf<Job?>(null) }
-    var renaming by remember { mutableStateOf<BleDevice?>(null) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var permissionsGranted by remember { mutableStateOf(hasBluetoothPermissions(context)) }
@@ -161,10 +153,7 @@ fun DevicePickerContent(
                                 verticalArrangement = Arrangement.Center,
                             ) {
                                 foundDevices.forEach { device ->
-                                    DeviceListItem(
-                                        name = device.label(bandNames),
-                                        onLongClick = { renaming = device },
-                                    ) {
+                                    DeviceListItem(name = device.label(bandNames)) {
                                         state = DevicePickerState.Connecting
                                         connectToDevice(
                                             device,
@@ -261,17 +250,6 @@ fun DevicePickerContent(
                 }
             }
         }
-        renaming?.let { device ->
-            RenameBandDialog(
-                initial = bandNames[device.address] ?: "",
-                placeholder = device.label(emptyMap()),
-                onDismiss = { renaming = null },
-                onSave = { name ->
-                    renameBand(device, name)
-                    renaming = null
-                },
-            )
-        }
         DisposableEffect(Unit) {
             onDispose {
                 stopDevicesSearch()
@@ -300,44 +278,10 @@ private fun CheckRow(ok: Boolean, @StringRes label: Int) {
 }
 
 @Composable
-private fun RenameBandDialog(
-    initial: String,
-    placeholder: String,
-    onDismiss: () -> Unit,
-    onSave: (String) -> Unit,
-) {
-    var text by remember { mutableStateOf(initial) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Colors.Gray,
-        title = { Text(stringResource(R.string.band_name)) },
-        text = {
-            OutlinedTextField(
-                value = text,
-                onValueChange = { text = it.take(SettingsOptions.BAND_NAME_MAX) },
-                placeholder = { Text(placeholder) },
-                singleLine = true,
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = { onSave(text) }, colors = Colors.LinkButton) {
-                Text(stringResource(R.string.save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, colors = Colors.LinkButton) {
-                Text(stringResource(android.R.string.cancel))
-            }
-        },
-    )
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun DeviceListItem(name: String, onLongClick: () -> Unit = {}, onClick: () -> Unit) {
+fun DeviceListItem(name: String, onClick: () -> Unit) {
     ListItem(
         headlineContent = { Text(name) },
-        modifier = Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick),
+        modifier = Modifier.clickable(onClick = onClick),
         colors = ListItemDefaults.colors(
             containerColor = Color.Transparent
         )
