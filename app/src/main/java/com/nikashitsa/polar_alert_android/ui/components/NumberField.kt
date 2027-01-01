@@ -11,8 +11,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -25,8 +27,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -60,16 +64,23 @@ fun NumberField(
     placeholder: String = "",
 ) {
     val text = entry.text(saved)
+    var field by remember { mutableStateOf(TextFieldValue(text)) }
+    LaunchedEffect(entry.focused) {
+        if (entry.focused) field = TextFieldValue(text, selection = TextRange(0, text.length))
+    }
     val focusManager = LocalFocusManager.current
     val color = if (warn) Colors.Warning else Colors.White
     val style = LocalTextStyle.current.copy(color = color, textAlign = TextAlign.End)
 
     Column(modifier = Modifier.width(width)) {
         BasicTextField(
-            value = text,
+            value = field.copy(text = text),
             onValueChange = { new ->
-                entry.typed = new.take(3)
-                onType()
+                field = new
+                if (new.text != entry.text(saved)) {
+                    entry.typed = new.text.take(3)
+                    onType()
+                }
             },
             singleLine = true,
             textStyle = style,

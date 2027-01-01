@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
@@ -166,7 +167,7 @@ fun SettingsScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreenContent(
     device: BleDevice? = BleDevice("00:00:00:00:25:93", "Fitbit Air"),
@@ -217,6 +218,11 @@ fun SettingsScreenContent(
     val restingEntry = rememberNumberEntry(SettingsOptions.RESTING_HR)
     val minEntry = rememberNumberEntry(SettingsOptions.HR)
     val maxEntry = rememberNumberEntry(SettingsOptions.HR)
+    val focusManager = LocalFocusManager.current
+    val keyboardVisible = WindowInsets.isImeVisible
+    LaunchedEffect(keyboardVisible) {
+        if (!keyboardVisible) focusManager.clearFocus()
+    }
 
     Column(
         modifier = Modifier
