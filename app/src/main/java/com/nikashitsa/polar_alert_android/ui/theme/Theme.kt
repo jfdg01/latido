@@ -10,7 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 private val DarkColorScheme = darkColorScheme()
 
 @Composable
-fun HeartAlertTheme(
+fun LatidoTheme(
     content: @Composable () -> Unit
 ) {
     CompositionLocalProvider(

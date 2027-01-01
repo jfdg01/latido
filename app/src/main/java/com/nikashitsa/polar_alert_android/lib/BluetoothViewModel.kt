@@ -195,7 +195,7 @@ class BluetoothViewModel @Inject constructor(
         @Volatile
         var demoBpm: Int? = null
         const val DEMO_ADDRESS = "demo"
-        const val DEMO_DEVICE_NAME = "Heart Alert Demo"
+        const val DEMO_DEVICE_NAME = "Latido Demo"
         private const val CONNECT_TIMEOUT_MS = 20_000L
         private const val DEMO_BATTERY_LEVEL = 80
         private val DEMO_DEVICE = BleDevice(DEMO_ADDRESS, DEMO_DEVICE_NAME)

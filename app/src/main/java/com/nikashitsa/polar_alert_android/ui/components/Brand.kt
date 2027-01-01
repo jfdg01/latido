@@ -23,7 +23,7 @@ fun Brand(onDemo: () -> Unit) {
     var lastTapAt by remember { mutableLongStateOf(0L) }
     Image(
         painter = painterResource(R.drawable.brand),
-        contentDescription = stringResource(R.string.brand),
+        contentDescription = stringResource(R.string.app_name),
         modifier = Modifier.clickable(
             interactionSource = remember { MutableInteractionSource() },
             indication = null,

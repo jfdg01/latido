@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.nikashitsa.polar_alert_android.R
 import com.nikashitsa.polar_alert_android.lib.AppLanguage
 import com.nikashitsa.polar_alert_android.ui.theme.Colors
-import com.nikashitsa.polar_alert_android.ui.theme.HeartAlertTheme
+import com.nikashitsa.polar_alert_android.ui.theme.LatidoTheme
 
 /** Pill with a globe and the current language's code; opens a menu of all languages. */
 @Composable
@@ -78,7 +78,7 @@ fun LanguageSelector(
 @Preview
 @Composable
 fun LanguageSelectorPreview() {
-    HeartAlertTheme {
+    LatidoTheme {
         LanguageSelector(AppLanguage.EN)
     }
 }

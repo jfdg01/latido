@@ -1,26 +1,24 @@
 package com.nikashitsa.polar_alert_android.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.nikashitsa.polar_alert_android.ui.theme.*
-import androidx.compose.runtime.*
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.nikashitsa.polar_alert_android.ui.theme.Colors
 
 @Composable
-fun AppLoader(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.Center,
-    ) {
+fun AppLoader() {
+    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().height(56.dp)) {
         CircularProgressIndicator(
-            modifier = Modifier
-                .width(32.dp),
+            modifier = Modifier.size(32.dp),
             color = Colors.White,
-            strokeWidth = 2.dp
+            strokeWidth = 2.dp,
         )
     }
 }

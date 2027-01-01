@@ -10,17 +10,21 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
@@ -37,9 +41,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import com.nikashitsa.polar_alert_android.R
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -52,7 +57,7 @@ import com.nikashitsa.polar_alert_android.lib.GOOGLE_HEALTH_PACKAGE
 import com.nikashitsa.polar_alert_android.lib.label
 import com.nikashitsa.polar_alert_android.ui.theme.Colors
 import com.nikashitsa.polar_alert_android.ui.theme.Fonts
-import com.nikashitsa.polar_alert_android.ui.theme.HeartAlertTheme
+import com.nikashitsa.polar_alert_android.ui.theme.LatidoTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -133,9 +138,8 @@ fun DevicePickerContent(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(300.dp)
                 .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (permissionsGranted && isBluetoothOn) {
                 when (state) {
@@ -147,10 +151,9 @@ fun DevicePickerContent(
                             )
                             Column(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .padding(top = 20.dp)
+                                    .heightIn(max = 320.dp)
                                     .verticalScroll(rememberScrollState()),
-                                verticalArrangement = Arrangement.Center,
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 foundDevices.forEach { device ->
                                     DeviceListItem(name = device.label(bandNames)) {
@@ -174,7 +177,7 @@ fun DevicePickerContent(
                                 text = stringResource(R.string.searching_for_devices),
                                 style = Fonts.textLgBold
                             )
-                            AppLoader(Modifier.weight(1f))
+                            AppLoader()
                             LaunchedEffect(Unit) {
                                 searchForDevice()
                                 timeoutTask = launch {
@@ -195,7 +198,7 @@ fun DevicePickerContent(
                             text = stringResource(R.string.connecting),
                             style = Fonts.textLgBold,
                         )
-                        AppLoader(Modifier.weight(1f))
+                        AppLoader()
                     }
 
                     DevicePickerState.NotFound, DevicePickerState.ConnectFailed -> {
@@ -205,16 +208,10 @@ fun DevicePickerContent(
                             ),
                             style = Fonts.textLgBold,
                         )
-                        Column(
-                            modifier = Modifier
-                                .weight(1f),
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.devices_not_found_hint),
-                                style = Fonts.textMd,
-                            )
-                        }
+                        Text(
+                            text = stringResource(R.string.devices_not_found_hint),
+                            style = Fonts.textMd,
+                        )
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             AppButton(stringResource(R.string.open_google_health)) {
                                 context.packageManager.getLaunchIntentForPackage(GOOGLE_HEALTH_PACKAGE)
@@ -231,11 +228,7 @@ fun DevicePickerContent(
                     text = stringResource(R.string.before_search),
                     style = Fonts.textLgBold,
                 )
-                Column(
-                    modifier = Modifier
-                        .weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
-                ) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     CheckRow(permissionsGranted, R.string.check_permission)
                     CheckRow(isBluetoothOn, R.string.check_bluetooth)
                 }
@@ -279,13 +272,19 @@ private fun CheckRow(ok: Boolean, @StringRes label: Int) {
 
 @Composable
 fun DeviceListItem(name: String, onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(name) },
-        modifier = Modifier.clickable(onClick = onClick),
-        colors = ListItemDefaults.colors(
-            containerColor = Color.Transparent
-        )
-    )
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Colors.Black)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Text(name, modifier = Modifier.weight(1f))
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Colors.White)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -297,7 +296,7 @@ fun DevicePickerContentPreview() {
         initialValue = SheetValue.Expanded,
         density = LocalDensity.current,
     )
-    HeartAlertTheme {
+    LatidoTheme {
         DevicePickerContent(
             sheetState = expandedState,
             isBluetoothOn = true,

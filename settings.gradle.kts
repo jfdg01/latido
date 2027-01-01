@@ -25,5 +25,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Heart Alert"
+rootProject.name = "Latido"
 include(":app")

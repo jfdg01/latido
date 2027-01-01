@@ -69,10 +69,11 @@ import com.nikashitsa.polar_alert_android.lib.SoundType
 import com.nikashitsa.polar_alert_android.lib.SoundViewModel
 import com.nikashitsa.polar_alert_android.lib.TrackingState
 import com.nikashitsa.polar_alert_android.ui.components.AppButton
+import com.nikashitsa.polar_alert_android.ui.components.LabeledValue
 import com.nikashitsa.polar_alert_android.ui.components.SessionTimes
 import com.nikashitsa.polar_alert_android.ui.theme.Colors
 import com.nikashitsa.polar_alert_android.ui.theme.Fonts
-import com.nikashitsa.polar_alert_android.ui.theme.HeartAlertTheme
+import com.nikashitsa.polar_alert_android.ui.theme.LatidoTheme
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -155,13 +156,11 @@ fun TrackingScreenContent(
         modifier = Modifier
             .fillMaxSize()
             .background(Colors.Black)
-            .padding(16.dp),
+            .padding(16.dp, 40.dp, 16.dp, 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
 
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.range, hrMin, hrMax))
-        }
+        Text(stringResource(R.string.working), style = Fonts.textXlBold, modifier = Modifier.fillMaxWidth())
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -186,6 +185,8 @@ fun TrackingScreenContent(
             }
         }
 
+        LabeledValue(stringResource(R.string.work_range), stringResource(R.string.range, hrMin, hrMax))
+        Spacer(modifier = Modifier.height(16.dp))
         val totalSeconds = secondsSince(alertState.startedAt)
         SessionTimes(
             inRangeSeconds = minOf(alertState.inRangeMs / 1000, totalSeconds),
@@ -447,7 +448,7 @@ fun HeartIcon(state: TrackingState) {
 @Preview
 @Composable
 fun TrackingScreenConnectedPreview() {
-    HeartAlertTheme {
+    LatidoTheme {
         TrackingScreenContent(
             deviceConnectionState = DeviceConnectionState.Connected(),
             hrFeature = HrFeature(true),
@@ -458,7 +459,7 @@ fun TrackingScreenConnectedPreview() {
 @Preview
 @Composable
 fun TrackingScreenDisconnectedPreview() {
-    HeartAlertTheme {
+    LatidoTheme {
         TrackingScreenContent(
             deviceConnectionState = DeviceConnectionState.Disconnected()
         )
@@ -467,7 +468,7 @@ fun TrackingScreenDisconnectedPreview() {
 @Preview
 @Composable
 fun TrackingScreenConnectingPreview() {
-    HeartAlertTheme {
+    LatidoTheme {
         TrackingScreenContent(
             deviceConnectionState = DeviceConnectionState.Connecting()
         )

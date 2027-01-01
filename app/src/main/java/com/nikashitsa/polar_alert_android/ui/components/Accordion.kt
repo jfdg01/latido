@@ -29,7 +29,7 @@ import com.nikashitsa.polar_alert_android.R
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nikashitsa.polar_alert_android.ui.theme.Colors
-import com.nikashitsa.polar_alert_android.ui.theme.HeartAlertTheme
+import com.nikashitsa.polar_alert_android.ui.theme.LatidoTheme
 
 @Composable
 fun Accordion(
@@ -66,7 +66,7 @@ fun Accordion(
 @Preview
 @Composable
 fun AccordionPreview() {
-    HeartAlertTheme {
+    LatidoTheme {
         Column(
             modifier = Modifier
                 .background(Colors.Black)

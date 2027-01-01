@@ -40,7 +40,8 @@
     <string name="bluetooth_off_hint">Activa el Bluetooth en tu dispositivo para continuar.</string>
 
     <!-- Tracking -->
-    <string name="range">Rango %1$d-%2$d ppm</string>
+    <string name="working">Trabajando</string>
+    <string name="range">%1$d – %2$d ppm</string>
     <string name="stop">Detener</string>
     <string name="disconnected">Desconectado</string>
     <string name="state_good">Bien</string>
@@ -110,6 +111,8 @@
     <string name="time_total">Total</string>
     <string name="below_zone_1">Bajo Z1</string>
     <string name="no_pulse">Sin pulso</string>
+    <string name="summary">Resumen</string>
+    <string name="time_by_zone">Tiempo en cada zona</string>
     <string name="done">Hecho</string>
     <string name="change_device">Cambiar de dispositivo</string>
     <string name="start_needs_device">Conecta tu dispositivo para iniciar.</string>

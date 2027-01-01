@@ -23,7 +23,7 @@ import com.nikashitsa.polar_alert_android.lib.withLanguage
 import com.nikashitsa.polar_alert_android.ui.AppFrame
 import com.nikashitsa.polar_alert_android.ui.screens.SettingsScreenContent
 import com.nikashitsa.polar_alert_android.ui.screens.TrackingScreenContent
-import com.nikashitsa.polar_alert_android.ui.theme.HeartAlertTheme
+import com.nikashitsa.polar_alert_android.ui.theme.LatidoTheme
 import org.junit.AfterClass
 import org.junit.BeforeClass
 import org.junit.Rule
@@ -156,7 +156,7 @@ class ScreenshotTest {
                 LocalContext provides localizedContext,
                 LocalConfiguration provides localizedContext.resources.configuration,
             ) {
-                HeartAlertTheme {
+                LatidoTheme {
                     AppFrame(content)
                 }
             }

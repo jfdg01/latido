@@ -12,7 +12,7 @@ import com.nikashitsa.polar_alert_android.lib.SettingsRepository
 import com.nikashitsa.polar_alert_android.lib.readSavedLanguageBlocking
 import com.nikashitsa.polar_alert_android.lib.withLanguage
 import com.nikashitsa.polar_alert_android.ui.Navigation
-import com.nikashitsa.polar_alert_android.ui.theme.HeartAlertTheme
+import com.nikashitsa.polar_alert_android.ui.theme.LatidoTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -40,7 +40,7 @@ class MainActivity: ComponentActivity() {
         }
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT), navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         setContent {
-            HeartAlertTheme {
+            LatidoTheme {
                 Navigation()
             }
         }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -38,7 +39,7 @@ import com.nikashitsa.polar_alert_android.ui.components.AppButton
 import com.nikashitsa.polar_alert_android.ui.components.SessionTimes
 import com.nikashitsa.polar_alert_android.ui.theme.Colors
 import com.nikashitsa.polar_alert_android.ui.theme.Fonts
-import com.nikashitsa.polar_alert_android.ui.theme.HeartAlertTheme
+import com.nikashitsa.polar_alert_android.ui.theme.LatidoTheme
 
 @Composable
 fun SummaryScreen(
@@ -58,19 +59,32 @@ fun SummaryScreenContent(session: AlertState, zoneData: ZoneData?, onDone: () ->
         modifier = Modifier
             .fillMaxSize()
             .background(Colors.Black)
-            .padding(16.dp),
+            .padding(16.dp, 40.dp, 16.dp, 16.dp),
     ) {
         Column(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SessionTimes(session.inRangeMs / 1000, session.totalMs / 1000)
-            if (zoneData == null) {
-                Text(stringResource(R.string.zones_need_data))
-            } else {
-                ZoneChart(session.summarySeconds(zoneData))
+            Text(
+                stringResource(R.string.summary),
+                style = Fonts.textXlBold,
+                modifier = Modifier.padding(bottom = 16.dp),
+            )
+            Box(
+                modifier = Modifier
+                    .background(Colors.Gray, RoundedCornerShape(16.dp))
+                    .padding(vertical = 20.dp),
+            ) {
+                SessionTimes(session.inRangeMs / 1000, session.totalMs / 1000)
+            }
+            SettingSection(title = stringResource(R.string.time_by_zone)) {
+                if (zoneData == null) {
+                    Text(stringResource(R.string.zones_need_data))
+                } else {
+                    ZoneChart(session.summarySeconds(zoneData))
+                }
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
@@ -84,7 +98,7 @@ private fun ZoneChart(seconds: List<Long>) {
     val textSize = with(LocalDensity.current) { Fonts.textMd.fontSize.toDp() }
     val labelWidth = textSize * 5.5f
     val timeWidth = textSize * 4.5f
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 8.dp)) {
         seconds.forEachIndexed { row, time ->
             val noPulse = row == seconds.lastIndex
             if (noPulse && time == 0L) return@forEachIndexed
@@ -95,13 +109,13 @@ private fun ZoneChart(seconds: List<Long>) {
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(label, modifier = Modifier.width(labelWidth))
-                Box(modifier = Modifier.weight(1f)) {
+                val shape = RoundedCornerShape(6.dp)
+                Box(modifier = Modifier.weight(1f).height(12.dp).background(Colors.Black, shape)) {
                     if (time > 0) {
-                        val shape = RoundedCornerShape(4.dp)
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth(time.toFloat() / longest)
-                                .height(24.dp)
+                                .fillMaxHeight()
                                 .then(
                                     if (noPulse) Modifier.border(2.dp, Colors.NoZone, shape)
                                     else Modifier.background(Colors.Zones.getOrElse(row - 1) { Colors.NoZone }, shape)
@@ -123,7 +137,7 @@ private fun ZoneChart(seconds: List<Long>) {
 @Preview
 @Composable
 fun SummaryScreenPreview() {
-    HeartAlertTheme {
+    LatidoTheme {
         SummaryScreenContent(
             session = AlertState(
                 totalMs = 2_400_000,

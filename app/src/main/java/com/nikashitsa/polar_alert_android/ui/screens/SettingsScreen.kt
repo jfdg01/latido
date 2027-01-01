@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.nikashitsa.polar_alert_android.ui.components.AppButton
 import com.nikashitsa.polar_alert_android.ui.theme.Colors
 import com.nikashitsa.polar_alert_android.ui.theme.Fonts
-import com.nikashitsa.polar_alert_android.ui.theme.HeartAlertTheme
+import com.nikashitsa.polar_alert_android.ui.theme.LatidoTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -743,7 +743,7 @@ fun SettingRow(
 @Preview(showBackground = true)
 @Composable
 fun SettingsScreenPreview() {
-    HeartAlertTheme {
+    LatidoTheme {
         SettingsScreenContent()
     }
 }
@@ -751,7 +751,7 @@ fun SettingsScreenPreview() {
 @Preview(showBackground = true)
 @Composable
 fun SettingsScreenFreeSessionsPreview() {
-    HeartAlertTheme {
+    LatidoTheme {
         SettingsScreenContent()
     }
 }

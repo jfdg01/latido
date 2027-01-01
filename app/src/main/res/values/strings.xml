@@ -1,6 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">Heart Alert</string>
-    <string name="brand" translatable="false">Latido</string>
+    <string name="app_name" translatable="false">Latido</string>
 
     <!-- Common -->
     <string name="bpm">BPM</string>
@@ -43,7 +42,8 @@
     <string name="bluetooth_off_hint">Please enable Bluetooth on your device to continue.</string>
 
     <!-- Tracking -->
-    <string name="range">Range %1$d-%2$d BPM</string>
+    <string name="working">Working out</string>
+    <string name="range">%1$d – %2$d BPM</string>
     <string name="stop">Stop</string>
     <string name="disconnected">Disconnected</string>
     <string name="state_good">Good</string>
@@ -113,6 +113,8 @@
     <string name="time_total">Total</string>
     <string name="below_zone_1">Below Z1</string>
     <string name="no_pulse">No pulse</string>
+    <string name="summary">Summary</string>
+    <string name="time_by_zone">Time in each zone</string>
     <string name="done">Done</string>
     <string name="change_device">Change device</string>
     <string name="start_needs_device">Connect your device to start.</string>
