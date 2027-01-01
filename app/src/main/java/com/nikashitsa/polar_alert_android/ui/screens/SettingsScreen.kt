@@ -252,25 +252,19 @@ fun SettingsScreenContent(
             titleAction = { ConnectionStatus(connected, batteryStatusFeature) },
         ) {
             if (device != null) {
-                Text(stringResource(R.string.band_name), modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
-                key(device.address) {
-                    NameField(
-                        value = device.label(deviceNames),
-                        setValue = { renameDevice(device, it) },
-                        label = stringResource(R.string.band_name),
-                        maxLength = SettingsOptions.BAND_NAME_MAX,
-                        modifier = Modifier.align(Alignment.End).padding(bottom = 8.dp),
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 40.dp)) {
+                    Text(stringResource(R.string.band_name), modifier = Modifier.padding(end = 8.dp))
+                    Box(contentAlignment = Alignment.CenterEnd, modifier = Modifier.weight(1f)) {
+                        key(device.address) {
+                            NameField(
+                                value = device.label(deviceNames),
+                                setValue = { renameDevice(device, it) },
+                                label = stringResource(R.string.band_name),
+                                maxLength = SettingsOptions.BAND_NAME_MAX,
+                            )
+                        }
+                    }
                 }
-            }
-            SettingRow(label = stringResource(R.string.runner_name)) {
-                NameField(
-                    value = name,
-                    setValue = setName,
-                    label = stringResource(R.string.runner_name),
-                    maxLength = SettingsOptions.NAME_MAX,
-                    placeholder = spokenName(""),
-                )
             }
             Pill(
                 text = stringResource(R.string.change_device),
@@ -278,6 +272,19 @@ fun SettingsScreenContent(
                 modifier = Modifier.padding(vertical = 8.dp).fillMaxWidth(),
             )
         }
+
+        SettingSection(
+            title = stringResource(R.string.runner_name),
+            titleAction = {
+                NameField(
+                    value = name,
+                    setValue = setName,
+                    label = stringResource(R.string.runner_name),
+                    maxLength = SettingsOptions.NAME_MAX,
+                    placeholder = spokenName(""),
+                )
+            },
+        )
 
         SettingSection(
             title = stringResource(R.string.age),
@@ -694,7 +701,7 @@ private fun formatInitialDelay(seconds: Int): String = when (seconds) {
 fun SettingSection(
     title: String,
     titleAction: @Composable RowScope.() -> Unit = {},
-    content: @Composable ColumnScope.() -> Unit
+    content: @Composable ColumnScope.() -> Unit = {},
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(4.dp),

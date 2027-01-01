@@ -102,7 +102,7 @@
     <string name="room_error_advertise">No puedo anunciar la sala (error %1$d)</string>
     <string name="room_error_scan">No puedo buscar la sala (error %1$d)</string>
     <string name="room_error_server">No puedo abrir la sala (error %1$d)</string>
-    <string name="band_name">Nombre del dispositivo</string>
+    <string name="band_name">Nombre</string>
     <string name="health_no_resting">Google Health no tiene pulso en reposo de los últimos 14 días.</string>
     <string name="health_failed">No se pudo leer Google Health.</string>
     <plurals name="health_resting_days">

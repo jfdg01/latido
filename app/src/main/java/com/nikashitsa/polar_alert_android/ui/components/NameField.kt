@@ -35,7 +35,6 @@ fun NameField(
     label: String,
     maxLength: Int,
     placeholder: String = "",
-    modifier: Modifier = Modifier,
 ) {
     var focused by remember { mutableStateOf(false) }
     var field by remember { mutableStateOf(TextFieldValue(value)) }
@@ -48,7 +47,7 @@ fun NameField(
     val focusManager = LocalFocusManager.current
     val style = LocalTextStyle.current.copy(color = Colors.White)
 
-    Column(modifier = modifier.fitText(field.text)) {
+    Column(modifier = Modifier.fitText(field.text)) {
         BasicTextField(
             value = field,
             onValueChange = { new ->
