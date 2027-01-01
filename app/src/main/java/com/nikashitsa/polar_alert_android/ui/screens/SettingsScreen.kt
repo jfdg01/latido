@@ -74,6 +74,7 @@ import com.nikashitsa.polar_alert_android.lib.SoundViewModel
 import com.nikashitsa.polar_alert_android.ui.components.Accordion
 import com.nikashitsa.polar_alert_android.ui.components.AppSlider
 import com.nikashitsa.polar_alert_android.ui.components.AppSwitch
+import com.nikashitsa.polar_alert_android.ui.components.Brand
 import com.nikashitsa.polar_alert_android.ui.components.DevicePicker
 import com.nikashitsa.polar_alert_android.ui.components.DropdownMenuSelector
 import com.nikashitsa.polar_alert_android.ui.components.LanguageSelector
@@ -94,6 +95,7 @@ fun SettingsScreen(
     val deviceNames by bluetooth.bandNames.collectAsState()
     val connectionState by bluetooth.deviceConnectionState.collectAsState()
     val batteryStatusFeature = bluetooth.batteryStatusFeature.collectAsState()
+    val demoEnabled by bluetooth.demoEnabled.collectAsState()
     val name by settings.name.collectAsState()
     val volume by settings.volume.collectAsState()
     val vibrate by settings.vibrate.collectAsState()
@@ -130,6 +132,8 @@ fun SettingsScreen(
         renameDevice = bluetooth::renameBand,
         connected = connectionState is DeviceConnectionState.Connected,
         batteryStatusFeature = batteryStatusFeature.value,
+        demoEnabled = demoEnabled,
+        enableDemo = bluetooth::enableDemo,
         name = name,
         setName = settings::setName,
         volume = volume,
@@ -175,6 +179,8 @@ fun SettingsScreenContent(
     renameDevice: (BleDevice, String) -> Unit = { _, _ -> },
     connected: Boolean = true,
     batteryStatusFeature: BatteryStatusFeature = BatteryStatusFeature(true),
+    demoEnabled: Boolean = false,
+    enableDemo: () -> Unit = {},
     name: String = "",
     setName: (String) -> Unit = {},
     volume: Int = SettingsDefaults.VOLUME,
@@ -240,8 +246,9 @@ fun SettingsScreenContent(
             .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = stringResource(R.string.settings), style = Fonts.textXlBold)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 16.dp)) {
+            Brand(onDemo = enableDemo)
+            if (demoEnabled) Text(stringResource(R.string.demo_mode), modifier = Modifier.padding(start = 12.dp))
             Spacer(modifier = Modifier.weight(1f))
             LanguageSelector(value = language, setValue = setLanguage)
         }
@@ -266,7 +273,7 @@ fun SettingsScreenContent(
                 }
             }
             Pill(
-                text = stringResource(R.string.change_device),
+                text = stringResource(if (device == null) R.string.choose_device else R.string.change_device),
                 onClick = { showPicker = true },
                 modifier = Modifier.padding(vertical = 8.dp).fillMaxWidth(),
             )

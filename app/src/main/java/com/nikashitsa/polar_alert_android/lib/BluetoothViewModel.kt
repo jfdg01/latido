@@ -53,7 +53,6 @@ class BluetoothViewModel @Inject constructor(
 
     private var demoHrJob: Job? = null
 
-    /** Unlocked from the Connect screen; adds the simulated strap to the device list. */
     private val _demoEnabled = MutableStateFlow(false)
     val demoEnabled = _demoEnabled.asStateFlow()
 

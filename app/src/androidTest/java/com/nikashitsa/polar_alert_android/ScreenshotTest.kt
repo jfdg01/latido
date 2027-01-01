@@ -21,7 +21,6 @@ import com.nikashitsa.polar_alert_android.lib.DeviceConnectionState
 import com.nikashitsa.polar_alert_android.lib.HrFeature
 import com.nikashitsa.polar_alert_android.lib.withLanguage
 import com.nikashitsa.polar_alert_android.ui.AppFrame
-import com.nikashitsa.polar_alert_android.ui.screens.ConnectScreenContent
 import com.nikashitsa.polar_alert_android.ui.screens.SettingsScreenContent
 import com.nikashitsa.polar_alert_android.ui.screens.TrackingScreenContent
 import com.nikashitsa.polar_alert_android.ui.theme.HeartAlertTheme
@@ -108,11 +107,6 @@ class ScreenshotTest {
     }
 
     private val localizedContext = targetContext.withLanguage(language.tag)
-
-    @Test
-    fun connectScreen() = capture("01_connect", button = R.string.connect) {
-        ConnectScreenContent()
-    }
 
     @Test
     fun settingsScreen() = capture("02_settings", button = R.string.start) {

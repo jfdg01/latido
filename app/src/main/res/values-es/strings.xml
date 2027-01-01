@@ -9,12 +9,8 @@
     <string name="connecting">Conectando…</string>
     <string name="reconnecting">Reconectando…</string>
 
-    <!-- Connect -->
-    <string name="demo_mode">Modo demo</string>
-    <string name="connect">Conectar</string>
-
     <!-- Settings -->
-    <string name="settings">Ajustes</string>
+    <string name="demo_mode">Modo demo</string>
     <string name="language">Idioma</string>
     <string name="alert">Alerta</string>
     <string name="volume_down">Bajar volumen</string>

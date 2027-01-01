@@ -18,7 +18,6 @@ import com.nikashitsa.polar_alert_android.ui.screens.*
 import com.nikashitsa.polar_alert_android.ui.theme.*
 
 enum class AppFlow {
-    Connect,
     Settings,
     Tracking,
     Summary
@@ -26,7 +25,7 @@ enum class AppFlow {
 
 @Composable
 fun Navigation() {
-    var flow by rememberSaveable { mutableStateOf(AppFlow.Connect) }
+    var flow by rememberSaveable { mutableStateOf(AppFlow.Settings) }
     val context = LocalContext.current
     val activity = context as? Activity
 
@@ -37,9 +36,6 @@ fun Navigation() {
             animationSpec = tween(durationMillis = 200)
         ) { currentFlow ->
             when (currentFlow) {
-                AppFlow.Connect -> ConnectScreen(
-                    onNext = { flow = AppFlow.Settings }
-                )
                 AppFlow.Settings -> SettingsScreen(
                     onBack = {
                         activity?.moveTaskToBack(true)
