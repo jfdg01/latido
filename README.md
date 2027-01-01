@@ -1,41 +1,43 @@
-# Fitbit Air Heart Rate Alerts
+# Latido
 
-An Android app that reads the live heart rate of a Google Fitbit Air over Bluetooth and alerts you when you leave a target zone. It plays a sound, and it can also vibrate.
+Una app de Android que lee por Bluetooth el pulso en directo de una Google Fitbit Air, y te avisa cuando te sales de tu rango de trabajo. Suena, y también puede vibrar.
 
-It is a fork of [Heart Alert](https://github.com/nikashitsa/heart-alert-android) by Nikita Verkhovin. This version has no ads, no payments and no Internet permission.
+Es un fork de [Heart Alert](https://github.com/nikashitsa/heart-alert-android), de Nikita Verkhovin. Esta versión no tiene anuncios, ni pagos, ni permiso de Internet.
 
-## What it does
+## Lo que hace
 
-- Connects to the band without other apps in the middle. It reads the standard Bluetooth Heart Rate Service, so other heart rate monitors should work too. The app was tested with the Fitbit Air and the Coospo 808S.
-- Shows what is missing before the search: the permission and Bluetooth.
-- Alerts you when your heart rate goes above or below the range. You type the range, or you pick a zone.
-- Keeps running with the screen off, from **Start** to **Stop**.
-- Calculates zones Z1 to Z5 with the Karvonen formula. The resting heart rate comes from Health Connect, and the highest heart rate comes from your age. You can replace each value.
+- Se conecta a la pulsera sin otra app en medio. Lee el servicio estándar de pulso de Bluetooth, así que otros pulsómetros también deberían funcionar. La app está probada con la Fitbit Air y la Coospo 808S.
+- Te avisa cuando tu pulso sube o baja del rango. Escribes el rango, o eliges una zona.
+- Sigue en marcha con la pantalla apagada, desde **Iniciar** hasta **Detener**.
+- Calcula las zonas Z1 a Z5 con la fórmula de Karvonen, con tu edad y tu pulso en reposo. El pulso en reposo viene de Google Health, o lo escribes a mano.
+- Al acabar, enseña el tiempo en rango, el total y el tiempo en cada zona.
+- Une dos móviles por Bluetooth para correr en pareja: cada corredor ve el pulso del otro, y oye sus avisos.
+- Está en español y en inglés.
 
-## Install
+## La instalación
 
-You need Android 12 or later. Build the app with JDK 21 and the Android SDK:
+Necesitas Android 12 o posterior. Compila la app con el JDK 21 y el SDK de Android:
 
 ```bash
 ./gradlew :app:assembleDebug
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## Use
+## El uso
 
-1. In Google Health, open Fitbit Air, then Share heart rate. Turn on Always visible.
-2. Open the app, tap **Connect**, and choose the band.
-3. Type your age, and tap a zone or type Min and Max.
-4. Tap **Start**.
+1. En Google Health, abre Fitbit Air y después Compartir frecuencia cardiaca. Activa Siempre visible.
+2. Abre Latido, toca **Elegir dispositivo** y elige la pulsera.
+3. Escribe tu edad, elige tu pulso en reposo y toca una zona, o escribe el rango de trabajo.
+4. Toca **Iniciar**.
 
-## Limits
+## Los límites
 
-- The app was tested on two phones only: a HONOR Magic6 Pro with Android 16 and a Vivo V2028 with Android 12.
-- On Android 13 and later, the app does not ask for the notification permission, so the notification of the session does not show.
-- The zones are an estimate and do not come from Google Health. The highest heart rate from age can be wrong by 10 BPM or more.
-- This app is not a medical device. With a heart problem or medication, ask your doctor before you use the zones.
-- This project has no connection to Google or Fitbit.
+- La app está probada solo en dos móviles: un HONOR Magic6 Pro y un Vivo V2028 con Android 12.
+- En Android 13 y posteriores, la app no pide el permiso de las notificaciones, y la notificación de la sesión no sale.
+- Las zonas son una estimación, y no vienen de Google Health. El pulso máximo que sale de la edad puede fallar en 10 ppm o más.
+- Esta app no es un dispositivo médico. Con un problema de corazón o con medicación, pregunta a tu médico antes de usar las zonas.
+- Este proyecto no tiene relación con Google ni con Fitbit.
 
-## License
+## La licencia
 
 [MIT](LICENSE)

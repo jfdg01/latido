@@ -20,7 +20,7 @@ adb -s <serie> install -r /tmp/app-debug-release-key.apk
 ## La demo
 
 1. En **Ajustes**, toca la marca "latido" 5 veces, con menos de 1 s entre toques. Sale "Modo demo".
-2. Toca **Elegir dispositivo** y elige "Heart Alert Demo".
+2. Toca **Elegir dispositivo** y elige "Latido Demo".
 3. Toca **Iniciar**.
 
 La demo da una onda de pulso. La build de debug fija el pulso con un broadcast, y `-1` devuelve la onda:

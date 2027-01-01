@@ -1,4 +1,4 @@
-# Heart Alert
+# Latido
 
 Una app que vigila el pulso de un corredor y le avisa cuando se sale de su rango.
 
