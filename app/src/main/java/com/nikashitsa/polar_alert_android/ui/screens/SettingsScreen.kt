@@ -217,6 +217,9 @@ fun SettingsScreenContent(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val ageEntry = rememberNumberEntry(SettingsOptions.AGE)
     val restingEntry = rememberNumberEntry(SettingsOptions.RESTING_HR)
+    LaunchedEffect(restingSource, healthRestingHr) {
+        if (restingSource == RestingSource.HEALTH && healthRestingHr != null) restingEntry.typed = null
+    }
     val minEntry = rememberNumberEntry(SettingsOptions.HR)
     val maxEntry = rememberNumberEntry(SettingsOptions.HR)
     val focusManager = LocalFocusManager.current

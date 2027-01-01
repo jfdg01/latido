@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -27,6 +28,15 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
 )
 
 enum class RestingSource { HEALTH, MANUAL }
+
+fun MutablePreferences.putHealthResting(value: Int?) {
+    if (value == null) {
+        remove(SettingsKeys.healthRestingHr)
+        return
+    }
+    this[SettingsKeys.healthRestingHr] = value
+    if (this[SettingsKeys.restingSource] == RestingSource.HEALTH.name) this[SettingsKeys.restingHr] = value
+}
 
 object RestingSourceMigration : DataMigration<Preferences> {
     override suspend fun shouldMigrate(currentData: Preferences) =
@@ -155,7 +165,9 @@ class SettingsRepository @Inject constructor(
     suspend fun setRestingHr(value: Int?) = setOrRemove(SettingsKeys.restingHr, value)
 
     val healthRestingHrFlow: Flow<Int?> = dataStore.data.map { prefs -> prefs[SettingsKeys.healthRestingHr] }
-    suspend fun setHealthRestingHr(value: Int?) = setOrRemove(SettingsKeys.healthRestingHr, value)
+    suspend fun setHealthRestingHr(value: Int?) {
+        dataStore.edit { prefs -> prefs.putHealthResting(value) }
+    }
 
     /**
      * The language tag the user picked (see [AppLanguage]), or null to follow the device.
