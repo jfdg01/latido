@@ -66,7 +66,6 @@ import com.nikashitsa.polar_alert_android.lib.GOOGLE_HEALTH_PACKAGE
 import com.nikashitsa.polar_alert_android.lib.HEALTH_CONNECT_PACKAGE
 import com.nikashitsa.polar_alert_android.lib.RestingSource
 import com.nikashitsa.polar_alert_android.lib.label
-import com.nikashitsa.polar_alert_android.lib.spokenName
 import com.nikashitsa.polar_alert_android.lib.SettingsDefaults
 import com.nikashitsa.polar_alert_android.lib.SettingsOptions
 import com.nikashitsa.polar_alert_android.lib.SettingsViewModel
@@ -281,7 +280,7 @@ fun SettingsScreenContent(
                     setValue = setName,
                     label = stringResource(R.string.runner_name),
                     maxLength = SettingsOptions.NAME_MAX,
-                    placeholder = spokenName(""),
+                    placeholder = stringResource(R.string.default_name),
                 )
             },
         )
@@ -294,6 +293,7 @@ fun SettingsScreenContent(
                     saved = age,
                     label = stringResource(R.string.age),
                     onType = { setAge(ageEntry.number(null)) },
+                    placeholder = NO_VALUE,
                 )
                 Text(" " + stringResource(R.string.years))
             },

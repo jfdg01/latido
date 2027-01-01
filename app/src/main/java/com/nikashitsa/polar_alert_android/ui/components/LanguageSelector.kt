@@ -59,7 +59,7 @@ fun LanguageSelector(
             Text(text = value.code)
         }
         DropdownMenu(expanded = expanded, containerColor = Colors.Gray, onDismissRequest = { expanded = false }) {
-            AppLanguage.sorted.forEach { language ->
+            AppLanguage.entries.forEach { language ->
                 DropdownMenuItem(
                     text = { Text(language.displayName) },
                     trailingIcon = {

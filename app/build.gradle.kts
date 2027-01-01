@@ -57,6 +57,9 @@ android {
     buildFeatures {
         compose = true
     }
+    androidResources {
+        localeFilters += listOf("en", "es")
+    }
     bundle {
         // The UI language can be switched in-app, so every translation must be installed,
         // not just the ones matching the device languages Play would otherwise pick.

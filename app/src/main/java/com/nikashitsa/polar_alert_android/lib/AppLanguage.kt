@@ -3,76 +3,21 @@ package com.nikashitsa.polar_alert_android.lib
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
-import android.icu.text.Collator
-import android.icu.util.ULocale
 import android.os.LocaleList
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.util.Locale
 
-/**
- * Languages the UI is translated into. Each needs a matching `res/values-<qualifier>/strings.xml`
- * (`values-pt-rBR`, `values-zh-rCN`, `values-nb`, and `values-in` for Indonesian).
- * [tag] is the BCP 47 tag that gets saved, [code] the two letters on the language button, and
- * [displayName] the language's own name for itself, so it is recognizable whatever the UI is in.
- */
 enum class AppLanguage(val tag: String, val code: String, val displayName: String) {
-    CS("cs", "CS", "Čeština"),
-    DE("de", "DE", "Deutsch"),
     EN("en", "EN", "English"),
-    ES("es", "ES", "Español"),
-    FI("fi", "FI", "Suomi"),
-    FR("fr", "FR", "Français"),
-    HI("hi", "HI", "हिन्दी"),
-    HU("hu", "HU", "Magyar"),
-    ID("id", "ID", "Bahasa Indonesia"),
-    IT("it", "IT", "Italiano"),
-    JA("ja", "JA", "日本語"),
-    KO("ko", "KO", "한국어"),
-    NB("nb", "NO", "Norsk bokmål"),
-    NL("nl", "NL", "Nederlands"),
-    PL("pl", "PL", "Polski"),
-    // Both are "PT"; the country code is what tells them apart on the button.
-    PT_BR("pt-BR", "BR", "Português (Brasil)"),
-    PT_PT("pt-PT", "PT", "Português (Portugal)"),
-    RU("ru", "RU", "Русский"),
-    SL("sl", "SL", "Slovenščina"),
-    SV("sv", "SV", "Svenska"),
-    TH("th", "TH", "ไทย"),
-    TR("tr", "TR", "Türkçe"),
-    UK("uk", "UK", "Українська"),
-    ZH_CN("zh-CN", "ZH", "简体中文");
+    ES("es", "ES", "Español");
 
     companion object {
         val DEFAULT = EN
 
-        /**
-         * Sorted by name, the order the language menu lists them in. A collator rather than
-         * plain string order, so "Čeština" sorts under C instead of after every Latin name.
-         * Lazy, because a JVM unit test has no android.icu, and the enum must load there.
-         */
-        val sorted: List<AppLanguage> by lazy {
-            val collator = Collator.getInstance(Locale.ROOT)
-            entries.sortedWith { a, b -> collator.compare(a.displayName, b.displayName) }
-        }
-
         fun fromTag(tag: String?): AppLanguage? = entries.firstOrNull { it.tag == tag }
 
-        /**
-         * The translation Android would pick for a device locale, or null if there is none.
-         * Likely subtags fill in what the locale leaves out: plain "pt" means Brazil, and
-         * "zh-TW" is Traditional script, which the Simplified translation doesn't cover.
-         */
-        fun fromLocale(locale: Locale): AppLanguage? {
-            val full = ULocale.addLikelySubtags(ULocale.forLocale(locale))
-            return when (full.language) {
-                "pt" -> if (full.country == "BR") PT_BR else PT_PT
-                "zh" -> if (full.script == "Hans") ZH_CN else null
-                "nb", "no" -> NB
-                "id", "in" -> ID
-                else -> entries.firstOrNull { it.tag == full.language }
-            }
-        }
+        fun fromLocale(locale: Locale): AppLanguage? = fromTag(locale.language)
 
         /**
          * The language the UI is in: the user's pick, else the first device language we have

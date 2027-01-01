@@ -75,20 +75,13 @@ platform :android do
   # 9:16, the ratio Play wants for its promotional placements (and within its 2:1 limit).
   SCREENSHOT_SIZE = [1440, 2560]
 
-  # One per app language (AppLanguage in the app), as Play store listing locales. ScreenshotTest
-  # maps each back to the app language, e.g. "no-NO" to Norwegian Bokmål.
-  SCREENSHOT_LOCALES = %w[
-    cs-CZ de-DE en-US es-ES fi-FI fr-FR hi-IN hu-HU id it-IT ja-JP ko-KR
-    nl-NL no-NO pl-PL pt-BR pt-PT ru-RU sl sv-SE th tr-TR uk zh-CN
-  ].freeze
+  SCREENSHOT_LOCALES = %w[en-US es-ES].freeze
 
   # Regional store listings of those languages, which get a copy of the framed screenshots
-  # instead of Play's default-listing ones. zh-TW/zh-HK are left out on purpose: they're
-  # Traditional Chinese, and the app only has Simplified.
+  # instead of Play's default-listing ones.
   SCREENSHOT_COPIES = {
     "en-US" => %w[en-AU en-CA en-GB en-IN en-SG en-ZA],
-    "es-ES" => %w[es-419 es-US],
-    "fr-FR" => %w[fr-CA]
+    "es-ES" => %w[es-419 es-US]
   }.freeze
 
   desc "Capture store screenshots in every app language and frame them into metadata/android"

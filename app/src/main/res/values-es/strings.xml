@@ -81,6 +81,7 @@
     <string name="zones_warning">Las zonas son una estimación. Si tienes un problema de corazón o tomas medicación, pregunta a tu médico antes de usarlas.</string>
     <string name="zones_help">Ayuda sobre las zonas</string>
     <string name="runner_name">Tu nombre</string>
+    <string name="default_name">usuario</string>
     <string name="voice_too_high">%1$s, muy alto</string>
     <string name="voice_too_low">%1$s, muy bajo</string>
     <string name="voice_good">%1$s, bien</string>

@@ -165,7 +165,7 @@ class Room @Inject constructor(
         val running = alerts.isRunning
         val a = alerts.state.value
         return RunnerState(
-            name = spokenName(name, role.letter),
+            name = name.ifEmpty { role.letter },
             bpm = if (running) a.bpm else -1,
             trackingState = if (running) a.trackingState else TrackingState.GOOD,
             alerting = running && a.alerting,
@@ -196,7 +196,7 @@ class Room @Inject constructor(
         timeout?.cancel()
         timeout = null
         _state.value = next
-        sound.letter = role.letter
+        sound.roomLetter = if (next is RoomState.Idle) null else role.letter
     }
 
     private companion object {

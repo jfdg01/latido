@@ -28,24 +28,13 @@ enum class SoundType(val resId: Int) {
     TOO_LOW(R.raw.too_low),
 }
 
-/**
- * The line that the voice says for [type], with the runner's name, or null when the `.wav`
- * plays. Only the zone alerts say the name. Only English and Spanish have the lines: Android
- * falls back to the English line for any other language, so the check comes before the voice.
- */
 @StringRes
-fun voiceLine(type: SoundType, language: AppLanguage): Int? {
-    if (language != AppLanguage.ES && language != AppLanguage.EN) return null
-    return when (type) {
-        SoundType.TOO_HIGH -> R.string.voice_too_high
-        SoundType.TOO_LOW -> R.string.voice_too_low
-        SoundType.GOOD -> R.string.voice_good
-        else -> null
-    }
+fun voiceLine(type: SoundType): Int? = when (type) {
+    SoundType.TOO_HIGH -> R.string.voice_too_high
+    SoundType.TOO_LOW -> R.string.voice_too_low
+    SoundType.GOOD -> R.string.voice_good
+    else -> null
 }
-
-/** A runner without a name in Settings is the letter of the room: "A", or "B" in the phone that joins. */
-fun spokenName(name: String, letter: String = RoomRole.HOST.letter): String = name.ifEmpty { letter }
 
 @Singleton
 class SoundManager @Inject constructor(
@@ -65,9 +54,8 @@ class SoundManager @Inject constructor(
     private var language: AppLanguage = AppLanguage.resolve(null)
     @Volatile
     private var name = ""
-    /** The letter of a runner without a name. The room sets it. */
     @Volatile
-    var letter = RoomRole.HOST.letter
+    var roomLetter: String? = null
     @Volatile
     private var voiceReady = false
     private var voiceLocale: Locale? = null
@@ -124,16 +112,15 @@ class SoundManager @Inject constructor(
      * instead. An alert without the name is better than an alert that does not sound.
      */
     private fun speak(type: SoundType, volume: Int): Boolean {
-        val line = voiceLine(type, language) ?: return false
-        return say(localizedContext.getString(line, spokenName(name, letter)), volume)
+        val line = voiceLine(type) ?: return false
+        val runner = name.ifEmpty { roomLetter ?: localizedContext.getString(R.string.default_name) }
+        return say(localizedContext.getString(line, runner), volume)
     }
 
     /**
-     * Says a line about the partner. Only English and Spanish have the lines, and a line without
-     * the voice says nothing: a .wav without the name sounds like an alert of my own runner.
+     * Says a line about the partner. A line without the voice says nothing: a .wav without the name sounds like an alert of my own runner.
      */
     fun sayPartner(@StringRes line: Int, partner: String, volume: Int) {
-        if (language != AppLanguage.ES && language != AppLanguage.EN) return
         say(localizedContext.getString(line, partner), volume)
     }
 
