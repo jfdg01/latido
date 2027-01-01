@@ -11,6 +11,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -25,6 +26,7 @@ import com.nikashitsa.polar_alert_android.lib.HealthData
 import com.nikashitsa.polar_alert_android.lib.HealthStatus
 import com.nikashitsa.polar_alert_android.lib.HeartZones
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -35,7 +37,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nikashitsa.polar_alert_android.ui.components.AppButton
 import com.nikashitsa.polar_alert_android.ui.theme.Colors
@@ -228,6 +229,7 @@ fun SettingsScreenContent(
         modifier = Modifier
             .fillMaxSize()
             .background(Colors.Black)
+            .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } }
             .padding(16.dp, 40.dp, 16.dp, 16.dp),
     ) {
     Column(
@@ -254,8 +256,6 @@ fun SettingsScreenContent(
                         setValue = { renameDevice(device, it) },
                         label = stringResource(R.string.band_name),
                         maxLength = SettingsOptions.BAND_NAME_MAX,
-                        selectOnFocus = true,
-                        textAlign = TextAlign.Start,
                         modifier = Modifier.padding(bottom = 8.dp).fillMaxWidth(),
                     )
                 }
@@ -299,7 +299,10 @@ fun SettingsScreenContent(
                 resting = healthRestingHr,
                 status = healthStatus,
                 reading = healthReading,
-                choose = chooseHealth,
+                choose = {
+                    focusManager.clearFocus()
+                    chooseHealth()
+                },
                 askPermission = askHealthPermission,
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -347,6 +350,7 @@ fun SettingsScreenContent(
                         selected = zonesReady && n == zone,
                         enabled = zonesReady,
                         onClick = {
+                            focusManager.clearFocus()
                             minEntry.typed = null
                             maxEntry.typed = null
                             setZone(n)

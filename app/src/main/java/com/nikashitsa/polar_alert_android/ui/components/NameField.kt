@@ -37,8 +37,6 @@ fun NameField(
     label: String,
     maxLength: Int,
     placeholder: String = "",
-    selectOnFocus: Boolean = false,
-    textAlign: TextAlign = TextAlign.End,
     modifier: Modifier = Modifier.width(150.dp),
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -47,10 +45,10 @@ fun NameField(
         if (!focused) field = TextFieldValue(value)
     }
     LaunchedEffect(focused) {
-        if (focused && selectOnFocus) field = field.copy(selection = TextRange(0, field.text.length))
+        if (focused) field = field.copy(selection = TextRange(0, field.text.length))
     }
     val focusManager = LocalFocusManager.current
-    val style = LocalTextStyle.current.copy(color = Colors.White, textAlign = textAlign)
+    val style = LocalTextStyle.current.copy(color = Colors.White, textAlign = TextAlign.End)
 
     Column(modifier = modifier) {
         BasicTextField(
