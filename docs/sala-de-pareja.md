@@ -89,13 +89,13 @@ Las frases del compañero suenan solo entre el **Iniciar** y el **Parar** del co
 
 Una frase que llega mientras otra suena espera su turno, con `QUEUE_ADD` de `TextToSpeech`. Así "Javi, muy alto" y "Ana, bien" suenan las dos, aunque lleguen en el mismo segundo. `QUEUE_FLUSH` corta la primera frase, y el corredor pierde un aviso. La regla vale también para las frases propias.
 
-## Los otros idiomas
+## Un fallo de la voz
 
-Solo el español y el inglés dicen las frases del compañero. En otro idioma, el teléfono no dice nada del compañero, y solo la fila lo muestra. Un `.wav` sin el nombre suena igual que el aviso propio, y confunde al corredor. Por la misma razón, un fallo de la voz no toca un `.wav` para el compañero.
+Un fallo de la voz no toca un `.wav` para el compañero. Un `.wav` sin el nombre suena igual que el aviso propio, y confunde al corredor.
 
 ## Las letras de un nombre vacío
 
-Un corredor sin un nombre en Ajustes es "A" en el teléfono que crea la sala, y "B" en el teléfono que se une. Sin una sala, el corredor es "A". La letra es el nombre del corredor en todas partes: en sus propios avisos, en su estado y en las frases del compañero.
+Un corredor sin un nombre en Ajustes es "A" en el teléfono que crea la sala, y "B" en el teléfono que se une. La letra es el nombre del corredor en todas partes: en sus propios avisos, en su estado y en las frases del compañero.
 
 ## El permiso
 
