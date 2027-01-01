@@ -16,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
@@ -39,6 +38,8 @@ fun NameField(
     maxLength: Int,
     placeholder: String = "",
     selectOnFocus: Boolean = false,
+    textAlign: TextAlign = TextAlign.End,
+    modifier: Modifier = Modifier.width(150.dp),
 ) {
     var focused by remember { mutableStateOf(false) }
     var field by remember { mutableStateOf(TextFieldValue(value)) }
@@ -49,9 +50,9 @@ fun NameField(
         if (focused && selectOnFocus) field = field.copy(selection = TextRange(0, field.text.length))
     }
     val focusManager = LocalFocusManager.current
-    val style = LocalTextStyle.current.copy(color = Colors.White, textAlign = TextAlign.End)
+    val style = LocalTextStyle.current.copy(color = Colors.White, textAlign = textAlign)
 
-    Column(modifier = Modifier.width(150.dp)) {
+    Column(modifier = modifier) {
         BasicTextField(
             value = field,
             onValueChange = { new ->
@@ -65,7 +66,7 @@ fun NameField(
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
             decorationBox = { innerTextField ->
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                Box(Modifier.fillMaxWidth(), propagateMinConstraints = true) {
                     if (field.text.isEmpty()) Text(placeholder, style = style.copy(color = Colors.White.copy(alpha = 0.4f)))
                     innerTextField()
                 }

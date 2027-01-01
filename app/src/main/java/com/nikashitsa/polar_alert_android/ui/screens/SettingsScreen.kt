@@ -34,6 +34,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nikashitsa.polar_alert_android.ui.components.AppButton
 import com.nikashitsa.polar_alert_android.ui.theme.Colors
@@ -240,16 +241,17 @@ fun SettingsScreenContent(
             titleAction = { ConnectionStatus(connected, batteryStatusFeature) },
         ) {
             if (device != null) {
-                SettingRow(label = stringResource(R.string.band_name)) {
-                    key(device.address) {
-                        NameField(
-                            value = device.label(deviceNames),
-                            setValue = { renameDevice(device, it) },
-                            label = stringResource(R.string.band_name),
-                            maxLength = SettingsOptions.BAND_NAME_MAX,
-                            selectOnFocus = true,
-                        )
-                    }
+                Text(stringResource(R.string.band_name), modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
+                key(device.address) {
+                    NameField(
+                        value = device.label(deviceNames),
+                        setValue = { renameDevice(device, it) },
+                        label = stringResource(R.string.band_name),
+                        maxLength = SettingsOptions.BAND_NAME_MAX,
+                        selectOnFocus = true,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.padding(bottom = 8.dp).fillMaxWidth(),
+                    )
                 }
             }
             SettingRow(label = stringResource(R.string.runner_name)) {
@@ -706,10 +708,9 @@ fun SettingRow(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.height(40.dp)
+        modifier = Modifier.heightIn(min = 40.dp)
     ) {
-        Text(label)
-        Spacer(modifier = Modifier.weight(1f))
+        Text(label, modifier = Modifier.weight(1f).padding(end = 8.dp))
         content()
     }
 }
