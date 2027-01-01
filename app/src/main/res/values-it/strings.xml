@@ -26,7 +26,6 @@
     <string name="initial_delay">Ritardo iniziale</string>
     <string name="initial_delay_off">disattivato</string>
     <string name="initial_delay_until_in_range">fino al rientro nell\'intervallo</string>
-    <string name="connection">Connessione</string>
     <string name="device">Dispositivo</string>
     <string name="battery">Batteria</string>
     <string name="battery_value">%1$d%%</string>

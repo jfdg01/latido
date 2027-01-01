@@ -109,7 +109,7 @@ fun RoomSection(viewModel: RoomViewModel = hiltViewModel()) {
             }
             is RoomState.InRoom -> {
                 SettingRow(label = s.partner.name) {
-                    Text(stringResource(if (s.linked) R.string.room_linked else R.string.reconnecting))
+                    Text(stringResource(if (s.linked) R.string.connected else R.string.reconnecting))
                 }
                 gap()
                 AppButton(stringResource(R.string.room_leave), onClick = room::leave)

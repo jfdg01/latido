@@ -26,7 +26,6 @@
     <string name="initial_delay">Délai initial</string>
     <string name="initial_delay_off">désactivé</string>
     <string name="initial_delay_until_in_range">jusqu\'à entrer dans la plage</string>
-    <string name="connection">Connexion</string>
     <string name="device">Appareil</string>
     <string name="battery">Batterie</string>
     <string name="battery_value">%1$d%%</string>

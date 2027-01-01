@@ -26,7 +26,6 @@
     <string name="initial_delay">Počáteční prodleva</string>
     <string name="initial_delay_off">vyp.</string>
     <string name="initial_delay_until_in_range">do vstupu do rozsahu</string>
-    <string name="connection">Připojení</string>
     <string name="device">Zařízení</string>
     <string name="battery">Baterie</string>
     <string name="battery_value">%1$d%%</string>

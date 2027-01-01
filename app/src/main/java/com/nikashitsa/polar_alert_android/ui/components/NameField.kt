@@ -21,35 +21,43 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.nikashitsa.polar_alert_android.lib.SettingsOptions
-import com.nikashitsa.polar_alert_android.lib.spokenName
 import com.nikashitsa.polar_alert_android.ui.theme.Colors
 
-/**
- * The runner's name, in the style of [NumberField]. Each change goes to [setValue] at once, and
- * the repository removes the spaces at the ends. An empty field shows "A", the name that the
- * voice says for a runner without a name.
- */
 @Composable
-fun NameField(value: String, setValue: (String) -> Unit, modifier: Modifier = Modifier) {
+fun NameField(
+    value: String,
+    setValue: (String) -> Unit,
+    label: String,
+    maxLength: Int,
+    placeholder: String = "",
+    selectOnFocus: Boolean = false,
+) {
     var focused by remember { mutableStateOf(false) }
-    var text by remember { mutableStateOf(value) }
-    // Each letter is a write to the DataStore, and the stored value comes back late. A late value
-    // must not replace the text while the user types, so the field follows the value only without focus.
-    LaunchedEffect(value) { if (!focused) text = value }
+    var field by remember { mutableStateOf(TextFieldValue(value)) }
+    LaunchedEffect(value, focused) {
+        if (!focused) field = TextFieldValue(value)
+    }
+    LaunchedEffect(focused) {
+        if (focused && selectOnFocus) field = field.copy(selection = TextRange(0, field.text.length))
+    }
     val focusManager = LocalFocusManager.current
     val style = LocalTextStyle.current.copy(color = Colors.White, textAlign = TextAlign.End)
 
-    Column(modifier = modifier.width(120.dp)) {
+    Column(modifier = Modifier.width(150.dp)) {
         BasicTextField(
-            value = text,
+            value = field,
             onValueChange = { new ->
-                text = new.take(SettingsOptions.NAME_MAX)
-                setValue(text)
+                val changed = new.text != field.text
+                field = new.copy(text = new.text.take(maxLength))
+                if (changed) setValue(field.text)
             },
             singleLine = true,
             textStyle = style,
@@ -58,15 +66,13 @@ fun NameField(value: String, setValue: (String) -> Unit, modifier: Modifier = Mo
             keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
             decorationBox = { innerTextField ->
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                    if (text.isEmpty()) Text(spokenName(""), style = style.copy(color = Colors.White.copy(alpha = 0.4f)))
+                    if (field.text.isEmpty()) Text(placeholder, style = style.copy(color = Colors.White.copy(alpha = 0.4f)))
                     innerTextField()
                 }
             },
-            modifier = Modifier.onFocusChanged {
-                // Only a real exit counts: the field reports "no focus" when it first shows too.
-                if (focused && !it.isFocused) text = value
-                focused = it.isFocused
-            },
+            modifier = Modifier
+                .semantics { contentDescription = label }
+                .onFocusChanged { focused = it.isFocused },
         )
         HorizontalDivider(color = Colors.White)
     }

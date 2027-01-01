@@ -26,7 +26,6 @@
     <string name="initial_delay">หน่วงเวลาเริ่มต้น</string>
     <string name="initial_delay_off">ปิด</string>
     <string name="initial_delay_until_in_range">จนกว่าจะอยู่ในช่วง</string>
-    <string name="connection">การเชื่อมต่อ</string>
     <string name="device">อุปกรณ์</string>
     <string name="battery">แบตเตอรี่</string>
     <string name="battery_value">%1$d%%</string>

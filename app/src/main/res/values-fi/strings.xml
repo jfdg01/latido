@@ -26,7 +26,6 @@
     <string name="initial_delay">Alkuviive</string>
     <string name="initial_delay_off">pois</string>
     <string name="initial_delay_until_in_range">kunnes alueella</string>
-    <string name="connection">Yhteys</string>
     <string name="device">Laite</string>
     <string name="battery">Akku</string>
     <string name="battery_value">%1$d%%</string>

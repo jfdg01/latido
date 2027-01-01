@@ -26,7 +26,6 @@
     <string name="initial_delay">Başlangıç gecikmesi</string>
     <string name="initial_delay_off">kapalı</string>
     <string name="initial_delay_until_in_range">aralığa girene kadar</string>
-    <string name="connection">Bağlantı</string>
     <string name="device">Cihaz</string>
     <string name="battery">Pil</string>
     <string name="battery_value">%1$d%%</string>

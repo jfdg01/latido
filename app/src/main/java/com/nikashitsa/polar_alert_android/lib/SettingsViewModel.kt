@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 @HiltViewModel
@@ -45,12 +47,14 @@ class SettingsViewModel @Inject constructor(
     val age: StateFlow<Int?> = _age
     private val _restingHr = MutableStateFlow<Int?>(null)
     val restingHr: StateFlow<Int?> = _restingHr
-    private val _healthStatus = MutableStateFlow(HealthStatus.UNAVAILABLE)
-    val healthStatus: StateFlow<HealthStatus> = _healthStatus
+    private val _restingSource = MutableStateFlow<RestingSource?>(null)
+    val restingSource: StateFlow<RestingSource?> = _restingSource
+    private val _healthStatus = MutableStateFlow<HealthStatus?>(null)
+    val healthStatus: StateFlow<HealthStatus?> = _healthStatus
+    private val _healthReading = MutableStateFlow<Result<HealthData.Reading>?>(null)
+    val healthReading: StateFlow<Result<HealthData.Reading>?> = _healthReading
     private val _healthRestingHr = MutableStateFlow<Int?>(null)
     val healthRestingHr: StateFlow<Int?> = _healthRestingHr
-    private val _peakHr = MutableStateFlow<Int?>(null)
-    val peakHr: StateFlow<Int?> = _peakHr
     private val _zoneData = MutableStateFlow<ZoneData?>(null)
     val zoneData: StateFlow<ZoneData?> = _zoneData
 
@@ -59,16 +63,19 @@ class SettingsViewModel @Inject constructor(
         observe(repository.ageFlow, _age)
         observe(repository.restingHrFlow, _restingHr)
         observe(repository.healthRestingHrFlow, _healthRestingHr)
-        observe(repository.peakHrFlow, _peakHr)
+        observe(repository.restingSourceFlow, _restingSource)
         val zoneDataFlow = combine(
             repository.ageFlow,
+            repository.restingSourceFlow,
             repository.restingHrFlow,
             repository.healthRestingHrFlow,
-            repository.peakHrFlow,
-        ) { age, typedResting, healthResting, typedPeak ->
-            val resting = typedResting ?: healthResting
-            val peak = typedPeak ?: age?.let(HeartZones::peakFromAge)
-            if (resting == null || peak == null || peak <= resting) null else ZoneData(resting, peak)
+        ) { age, source, typedResting, healthResting ->
+            val resting = when (source) {
+                RestingSource.HEALTH -> healthResting
+                RestingSource.MANUAL -> typedResting
+                null -> null
+            }
+            if (resting == null || age == null) null else ZoneData(resting, HeartZones.peakFromAge(age))
         }
         observe(zoneDataFlow, _zoneData)
         // The chosen zone follows the data, so a new resting heart rate moves Min and Max.
@@ -76,10 +83,7 @@ class SettingsViewModel @Inject constructor(
             combine(repository.zoneFlow, zoneDataFlow) { zone, data ->
                 if (zone == 0 || data == null) null else HeartZones.range(zone, data.resting, data.peak)
             }.collect { range ->
-                if (range != null) {
-                    repository.setHrMin(range.first)
-                    repository.setHrMax(range.last)
-                }
+                if (range != null) repository.setHrRange(range)
             }
         }
         observe(repository.nameFlow, _name)
@@ -95,49 +99,51 @@ class SettingsViewModel @Inject constructor(
 
     fun setName(value: String) = update { repository.setName(value) }
     fun setVolume(value: Int) = update { repository.setVolume(value) }
-    // Each limit pushes the other one, so 120-140 can become 150-170 in any order.
-    fun setHrMin(value: Int) = update {
+    fun setHrRange(range: IntRange) = update {
         repository.setZone(0)
-        repository.setHrMin(value)
-        if (value > _hrMax.value) repository.setHrMax(value)
-    }
-    fun setHrMax(value: Int) = update {
-        repository.setZone(0)
-        repository.setHrMax(value)
-        if (value < _hrMin.value) repository.setHrMin(value)
+        repository.setHrRange(range)
     }
     fun setZone(value: Int) = update { repository.setZone(value) }
     fun setAge(value: Int?) = update { repository.setAge(value) }
-    fun setPeakHr(value: Int?) = update { repository.setPeakHr(value) }
-    fun setRestingHr(value: Int?) = update { repository.setRestingHr(value) }
-
-    fun refreshHealth() = update { readHealth() }
-
-    private val _healthSync = MutableStateFlow<HealthSync>(HealthSync.Idle)
-    val healthSync: StateFlow<HealthSync> = _healthSync
-
-    fun dismissHealthSync() {
-        _healthSync.value = HealthSync.Idle
+    fun chooseTypedResting() = update { repository.setRestingSource(RestingSource.MANUAL) }
+    fun setRestingHr(value: Int?) = update {
+        repository.setRestingHr(value)
+        repository.setRestingSource(RestingSource.MANUAL)
     }
 
-    fun syncHealth() = update {
-        _healthSync.value = HealthSync.Reading
-        val reading = readHealth()
-        if (reading?.resting != null) repository.setRestingHr(null)
-        _healthSync.value = HealthSync.Done(reading)
-    }
-
-    private suspend fun readHealth(): HealthData.Reading? = try {
-        _healthStatus.value = HealthData.status(context)
+    fun chooseHealth() = update {
+        readHealthStatus()
         if (_healthStatus.value == HealthStatus.READY) {
-            val reading = HealthData.read(context)
-            Log.d("SettingsViewModel", "Health Connect: $reading")
-            reading.resting?.let { repository.setHealthRestingHr(it) }
-            reading
-        } else null
+            repository.setRestingSource(RestingSource.HEALTH)
+            readHealth()
+        }
+    }
+
+    fun refreshHealth() = update {
+        readHealthStatus()
+        if (repository.restingSourceFlow.first() == RestingSource.HEALTH) readHealth()
+    }
+
+    private suspend fun readHealthStatus() {
+        healthResult { HealthData.status(context) }.onSuccess { _healthStatus.value = it }
+    }
+
+    private suspend fun readHealth() {
+        when (_healthStatus.value) {
+            null -> {}
+            HealthStatus.READY -> _healthReading.value = healthResult { HealthData.read(context) }
+                .onSuccess { repository.setHealthRestingHr(it.resting) }
+            else -> repository.setHealthRestingHr(null)
+        }
+    }
+
+    private suspend fun <T> healthResult(call: suspend () -> T): Result<T> = try {
+        Result.success(call())
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         Log.e("SettingsViewModel", "Health Connect failed", e)
-        null
+        Result.failure(e)
     }
 
     fun setVibrate(value: Boolean) = update { repository.setVibrate(value) }

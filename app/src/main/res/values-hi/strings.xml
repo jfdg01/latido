@@ -26,7 +26,6 @@
     <string name="initial_delay">शुरुआती देरी</string>
     <string name="initial_delay_off">बंद</string>
     <string name="initial_delay_until_in_range">सीमा में आने तक</string>
-    <string name="connection">कनेक्शन</string>
     <string name="device">डिवाइस</string>
     <string name="battery">बैटरी</string>
     <string name="battery_value">%1$d%%</string>

@@ -26,7 +26,6 @@
     <string name="initial_delay">Startvertraging</string>
     <string name="initial_delay_off">uit</string>
     <string name="initial_delay_until_in_range">tot binnen bereik</string>
-    <string name="connection">Verbinding</string>
     <string name="device">Apparaat</string>
     <string name="battery">Batterij</string>
     <string name="battery_value">%1$d%%</string>

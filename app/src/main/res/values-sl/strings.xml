@@ -26,7 +26,6 @@
     <string name="initial_delay">Začetni zamik</string>
     <string name="initial_delay_off">izkl.</string>
     <string name="initial_delay_until_in_range">do vstopa v območje</string>
-    <string name="connection">Povezava</string>
     <string name="device">Naprava</string>
     <string name="battery">Baterija</string>
     <string name="battery_value">%1$d%%</string>

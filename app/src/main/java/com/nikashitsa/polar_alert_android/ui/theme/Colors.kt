@@ -20,6 +20,10 @@ object Colors {
     val Black = Color(0xFF121212)
     val Gray = Color(0xFF242424)
     val Red = Color(0xFFFF0000)
+    val Connected = Color(0xFF5FD38D)
+    val Disconnected = Color(0xFFFF7070)
+    val Warning = Color(0xFFFFAB5E)
+    val Muted = Color(0xFFB9B9B9)
 
     val Zones = listOf(
         Color(0xFF3987E5),

@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.nikashitsa.polar_alert_android.lib.BleDevice
 import com.nikashitsa.polar_alert_android.lib.BluetoothViewModel
+import com.nikashitsa.polar_alert_android.lib.GOOGLE_HEALTH_PACKAGE
 import com.nikashitsa.polar_alert_android.lib.SettingsOptions
 import com.nikashitsa.polar_alert_android.lib.label
 import com.nikashitsa.polar_alert_android.ui.theme.Colors
@@ -104,7 +105,7 @@ fun DevicePickerContent(
     isBluetoothOn: Boolean,
     foundDevices: List<BleDevice>,
     bandNames: Map<String, String> = emptyMap(),
-    renameBand: (String, String) -> Unit = { _, _ -> },
+    renameBand: (BleDevice, String) -> Unit = { _, _ -> },
     searchForDevice: () -> Unit = {},
     stopDevicesSearch: () -> Unit = {},
     connectToDevice: (BleDevice, () -> Unit, () -> Unit) -> Unit = { _, _, _ -> },
@@ -266,7 +267,7 @@ fun DevicePickerContent(
                 placeholder = device.label(emptyMap()),
                 onDismiss = { renaming = null },
                 onSave = { name ->
-                    renameBand(device.address, name)
+                    renameBand(device, name)
                     renaming = null
                 },
             )
@@ -279,8 +280,6 @@ fun DevicePickerContent(
         }
     }
 }
-
-private const val GOOGLE_HEALTH_PACKAGE = "com.fitbit.FitbitMobile"
 
 private val BLUETOOTH_PERMISSIONS = arrayOf(
     Manifest.permission.BLUETOOTH_SCAN,

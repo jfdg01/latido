@@ -32,6 +32,7 @@ object Fonts {
         )
     }
 
+    val textSm = textStyle(14, FontWeight.Normal, 1.4f, 0.01f)
     val textMd = textStyle(16, FontWeight.Normal, 1.5f, 0.01f)
     val textMdBold = textStyle(16, FontWeight.SemiBold, 1.5f, 0.01f)
 

@@ -26,7 +26,6 @@
     <string name="initial_delay">Начальная задержка</string>
     <string name="initial_delay_off">выкл.</string>
     <string name="initial_delay_until_in_range">до входа в диапазон</string>
-    <string name="connection">Подключение</string>
     <string name="device">Устройство</string>
     <string name="battery">Батарея</string>
     <string name="battery_value">%1$d%%</string>

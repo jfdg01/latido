@@ -26,7 +26,6 @@
     <string name="initial_delay">Jeda awal</string>
     <string name="initial_delay_off">mati</string>
     <string name="initial_delay_until_in_range">hingga masuk rentang</string>
-    <string name="connection">Koneksi</string>
     <string name="device">Perangkat</string>
     <string name="battery">Baterai</string>
     <string name="battery_value">%1$d%%</string>

@@ -26,7 +26,6 @@
     <string name="initial_delay">Початкова затримка</string>
     <string name="initial_delay_off">вимк.</string>
     <string name="initial_delay_until_in_range">до входу в діапазон</string>
-    <string name="connection">Підключення</string>
     <string name="device">Пристрій</string>
     <string name="battery">Батарея</string>
     <string name="battery_value">%1$d%%</string>

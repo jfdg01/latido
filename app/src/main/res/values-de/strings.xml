@@ -26,7 +26,6 @@
     <string name="initial_delay">Anfangsverzögerung</string>
     <string name="initial_delay_off">aus</string>
     <string name="initial_delay_until_in_range">bis im Bereich</string>
-    <string name="connection">Verbindung</string>
     <string name="device">Gerät</string>
     <string name="battery">Akku</string>
     <string name="battery_value">%1$d%%</string>

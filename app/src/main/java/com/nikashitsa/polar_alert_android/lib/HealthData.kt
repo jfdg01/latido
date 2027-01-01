@@ -9,13 +9,10 @@ import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
-enum class HealthStatus { UNAVAILABLE, NO_PERMISSION, READY }
+const val GOOGLE_HEALTH_PACKAGE = "com.fitbit.FitbitMobile"
+const val HEALTH_CONNECT_PACKAGE = "com.google.android.apps.healthdata"
 
-sealed interface HealthSync {
-    data object Idle : HealthSync
-    data object Reading : HealthSync
-    data class Done(val reading: HealthData.Reading?) : HealthSync
-}
+enum class HealthStatus { NO_GOOGLE_HEALTH, NO_HEALTH_CONNECT, NO_PERMISSION, READY }
 
 /** What Google Health and other apps stored in Health Connect, on this phone only. */
 object HealthData {
@@ -26,8 +23,11 @@ object HealthData {
     data class Reading(val resting: Int?, val restingDays: Int)
 
     suspend fun status(context: Context): HealthStatus {
+        if (context.packageManager.getLaunchIntentForPackage(GOOGLE_HEALTH_PACKAGE) == null) {
+            return HealthStatus.NO_GOOGLE_HEALTH
+        }
         if (HealthConnectClient.getSdkStatus(context) != HealthConnectClient.SDK_AVAILABLE) {
-            return HealthStatus.UNAVAILABLE
+            return HealthStatus.NO_HEALTH_CONNECT
         }
         val granted = HealthConnectClient.getOrCreate(context).permissionController.getGrantedPermissions()
         return if (granted.containsAll(PERMISSIONS)) HealthStatus.READY else HealthStatus.NO_PERMISSION

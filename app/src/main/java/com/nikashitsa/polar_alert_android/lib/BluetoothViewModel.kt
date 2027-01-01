@@ -8,7 +8,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
@@ -39,11 +38,11 @@ class BluetoothViewModel @Inject constructor(
     val bandNames = settings.bandNamesFlow.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     private val _connectedDevice = MutableStateFlow<BleDevice?>(null)
-    val deviceName = combine(_connectedDevice, bandNames) { device, names -> device?.label(names) ?: "" }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, "")
+    val connectedDevice = _connectedDevice.asStateFlow()
 
-    fun renameBand(address: String, name: String) {
-        viewModelScope.launch { settings.setBandName(address, name) }
+    fun renameBand(device: BleDevice, name: String) {
+        val isFactoryName = name.trim() == device.label(emptyMap())
+        viewModelScope.launch { settings.setBandName(device.address, if (isFactoryName) "" else name) }
     }
 
     private val _batteryStatusFeature = MutableStateFlow(BatteryStatusFeature())

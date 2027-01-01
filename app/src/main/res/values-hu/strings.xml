@@ -26,7 +26,6 @@
     <string name="initial_delay">Kezdeti késleltetés</string>
     <string name="initial_delay_off">ki</string>
     <string name="initial_delay_until_in_range">tartományba érésig</string>
-    <string name="connection">Kapcsolat</string>
     <string name="device">Eszköz</string>
     <string name="battery">Akkumulátor</string>
     <string name="battery_value">%1$d%%</string>

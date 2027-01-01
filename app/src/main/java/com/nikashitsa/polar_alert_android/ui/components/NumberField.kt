@@ -1,68 +1,94 @@
 package com.nikashitsa.polar_alert_android.ui.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.nikashitsa.polar_alert_android.lib.isWrongNumber
+import com.nikashitsa.polar_alert_android.lib.numberIn
 import com.nikashitsa.polar_alert_android.ui.theme.Colors
 
-/**
- * A whole number that the user types. Each valid value goes to [setValue] at once, because a
- * tap on a button does not move the focus. Text outside [range] shows in red, and the last
- * valid value comes back when the field loses the focus. A field left empty calls [clear].
- */
+class NumberEntry(private val range: IntRange, typed: String? = null) {
+    var typed by mutableStateOf(typed)
+    var focused by mutableStateOf(false)
+    val focusRequester = FocusRequester()
+
+    val isWrong get() = typed?.let { isWrongNumber(it, range, focused) } ?: false
+
+    fun text(saved: Int?) = typed ?: saved?.toString().orEmpty()
+    fun number(saved: Int?) = numberIn(range, text(saved))
+}
+
+@Composable
+fun rememberNumberEntry(range: IntRange): NumberEntry =
+    rememberSaveable(saver = Saver({ it.typed }, { NumberEntry(range, it) })) { NumberEntry(range) }
+
 @Composable
 fun NumberField(
-    value: Int?,
-    range: IntRange,
-    setValue: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    clear: () -> Unit = {},
+    entry: NumberEntry,
+    saved: Int?,
+    label: String,
+    onType: () -> Unit,
+    warn: Boolean = entry.isWrong,
+    width: Dp = 56.dp,
+    placeholder: String = "",
 ) {
-    var focused by remember { mutableStateOf(false) }
-    var text by remember { mutableStateOf(value?.toString().orEmpty()) }
-    LaunchedEffect(value) { text = value?.toString().orEmpty() }
-    val valid = text.isEmpty() || text.toIntOrNull() in range
+    val text = entry.text(saved)
     val focusManager = LocalFocusManager.current
-    val color = if (valid) Colors.White else Colors.Red
+    val color = if (warn) Colors.Warning else Colors.White
+    val style = LocalTextStyle.current.copy(color = color, textAlign = TextAlign.End)
 
-    Column(modifier = modifier.width(64.dp)) {
+    Column(modifier = Modifier.width(width)) {
         BasicTextField(
             value = text,
             onValueChange = { new ->
-                text = new.filter(Char::isDigit).take(3)
-                text.toIntOrNull()?.takeIf { it in range }?.let(setValue)
+                entry.typed = new.take(3)
+                onType()
             },
             singleLine = true,
-            textStyle = LocalTextStyle.current.copy(color = color, textAlign = TextAlign.End),
+            textStyle = style,
             cursorBrush = SolidColor(Colors.White),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-            modifier = Modifier.onFocusChanged {
-                // Only a real exit counts: the field reports "no focus" when it first shows too.
-                if (focused && !it.isFocused) {
-                    if (text.isEmpty()) clear()
-                    text = value?.toString().orEmpty()
+            decorationBox = { innerTextField ->
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                    if (text.isEmpty()) Text(placeholder, style = style.copy(color = Colors.Muted))
+                    innerTextField()
                 }
-                focused = it.isFocused
             },
+            modifier = Modifier
+                .semantics { contentDescription = label }
+                .focusRequester(entry.focusRequester)
+                .onFocusChanged {
+                    if (entry.focused && !it.isFocused && entry.typed?.isEmpty() == true) entry.typed = null
+                    entry.focused = it.isFocused
+                },
         )
         HorizontalDivider(color = color)
     }

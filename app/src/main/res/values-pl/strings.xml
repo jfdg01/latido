@@ -26,7 +26,6 @@
     <string name="initial_delay">Opóźnienie startowe</string>
     <string name="initial_delay_off">wył.</string>
     <string name="initial_delay_until_in_range">do wejścia w zakres</string>
-    <string name="connection">Połączenie</string>
     <string name="device">Urządzenie</string>
     <string name="battery">Bateria</string>
     <string name="battery_value">%1$d%%</string>

@@ -26,7 +26,6 @@
     <string name="initial_delay">Startfördröjning</string>
     <string name="initial_delay_off">av</string>
     <string name="initial_delay_until_in_range">tills inom området</string>
-    <string name="connection">Anslutning</string>
     <string name="device">Enhet</string>
     <string name="battery">Batteri</string>
     <string name="battery_value">%1$d%%</string>

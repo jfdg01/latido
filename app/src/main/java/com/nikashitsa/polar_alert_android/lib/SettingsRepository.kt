@@ -1,6 +1,7 @@
 package com.nikashitsa.polar_alert_android.lib
 
 import android.content.Context
+import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.Preferences
@@ -20,9 +21,30 @@ val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     produceMigrations = { context ->
         listOf(
             SharedPreferencesMigration(context, "settings"),
+            RestingSourceMigration,
         )
     }
 )
+
+enum class RestingSource { HEALTH, MANUAL }
+
+object RestingSourceMigration : DataMigration<Preferences> {
+    override suspend fun shouldMigrate(currentData: Preferences) =
+        currentData[SettingsKeys.restingSource] == null && sourceOf(currentData) != null
+
+    override suspend fun migrate(currentData: Preferences): Preferences =
+        currentData.toMutablePreferences().also { prefs ->
+            sourceOf(prefs)?.let { prefs[SettingsKeys.restingSource] = it.name }
+        }
+
+    override suspend fun cleanUp() {}
+
+    private fun sourceOf(prefs: Preferences): RestingSource? = when {
+        prefs[SettingsKeys.restingHr] != null -> RestingSource.MANUAL
+        prefs[SettingsKeys.healthRestingHr] != null -> RestingSource.HEALTH
+        else -> null
+    }
+}
 
 object SettingsDefaults {
     const val VOLUME = 90
@@ -38,11 +60,9 @@ object SettingsOptions {
     // initial delay never times out, it only ends once HR first reaches the range
     const val UNTIL_IN_RANGE = -1
 
-    const val HR_LOWEST = 30
-    const val HR_HIGHEST = 240
-    val AGE = 10..100
+    val HR = 30..240
+    val AGE = 18..100
     val RESTING_HR = 25..120
-    val PEAK_HR = 100..HR_HIGHEST
 
     val ALERT_INTERVAL = listOf(1, 3, 5, 10)
     val OUT_OF_RANGE_FOR = listOf(0, 5, 10, 30, 60, 300, 600)
@@ -67,7 +87,7 @@ object SettingsKeys {
     val age = intPreferencesKey("age")
     val restingHr = intPreferencesKey("restingHr")
     val healthRestingHr = intPreferencesKey("healthRestingHr")
-    val peakHr = intPreferencesKey("peakHr")
+    val restingSource = stringPreferencesKey("restingSource")
     const val BAND_NAME_PREFIX = "bandName:"
     fun bandName(address: String) = stringPreferencesKey(BAND_NAME_PREFIX + address)
 }
@@ -97,10 +117,13 @@ class SettingsRepository @Inject constructor(
     suspend fun setVolume(value: Int) = set(SettingsKeys.volume, value.coerceIn(0, 100))
 
     val hrMinFlow: Flow<Int> = get(SettingsKeys.hrMin, SettingsDefaults.HR_MIN)
-    suspend fun setHrMin(value: Int) = set(SettingsKeys.hrMin, value)
-
     val hrMaxFlow: Flow<Int> = get(SettingsKeys.hrMax, SettingsDefaults.HR_MAX)
-    suspend fun setHrMax(value: Int) = set(SettingsKeys.hrMax, value)
+    suspend fun setHrRange(range: IntRange) {
+        dataStore.edit { prefs ->
+            prefs[SettingsKeys.hrMin] = range.first
+            prefs[SettingsKeys.hrMax] = range.last
+        }
+    }
 
     val vibrateFlow: Flow<Boolean> = get(SettingsKeys.vibrate, SettingsDefaults.VIBRATE)
     suspend fun setVibrate(value: Boolean) = set(SettingsKeys.vibrate, value)
@@ -118,20 +141,21 @@ class SettingsRepository @Inject constructor(
     val zoneFlow: Flow<Int> = get(SettingsKeys.zone, 0)
     suspend fun setZone(value: Int) = set(SettingsKeys.zone, value)
 
-    val ageFlow: Flow<Int?> = dataStore.data.map { prefs -> prefs[SettingsKeys.age] }
+    val ageFlow: Flow<Int?> = dataStore.data.map { prefs ->
+        prefs[SettingsKeys.age]?.takeIf { it in SettingsOptions.AGE }
+    }
     suspend fun setAge(value: Int?) = setOrRemove(SettingsKeys.age, value)
 
-    /** A typed value. It always wins over the value from Health Connect. */
+    val restingSourceFlow: Flow<RestingSource?> = dataStore.data.map { prefs ->
+        prefs[SettingsKeys.restingSource]?.let(RestingSource::valueOf)
+    }
+    suspend fun setRestingSource(value: RestingSource) = set(SettingsKeys.restingSource, value.name)
+
     val restingHrFlow: Flow<Int?> = dataStore.data.map { prefs -> prefs[SettingsKeys.restingHr] }
     suspend fun setRestingHr(value: Int?) = setOrRemove(SettingsKeys.restingHr, value)
 
     val healthRestingHrFlow: Flow<Int?> = dataStore.data.map { prefs -> prefs[SettingsKeys.healthRestingHr] }
-    suspend fun setHealthRestingHr(value: Int) = set(SettingsKeys.healthRestingHr, value)
-
-    /** A typed value. It always wins over the estimate from the age. */
-    val peakHrFlow: Flow<Int?> = dataStore.data.map { prefs -> prefs[SettingsKeys.peakHr] }
-    suspend fun setPeakHr(value: Int?) = setOrRemove(SettingsKeys.peakHr, value)
-
+    suspend fun setHealthRestingHr(value: Int?) = setOrRemove(SettingsKeys.healthRestingHr, value)
 
     /**
      * The language tag the user picked (see [AppLanguage]), or null to follow the device.
